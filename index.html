@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFB88C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="우리반 Unlock!">
+<title>캐릭캐릭체인지 - 우리반 Unlock!</title>
+<link rel="icon" id="favicon">
+<style>
+:root{--peach:#FFB88C;--peach-d:#E8946A;--cream:#FFF6E9;--brown:#5A3E2B;--mint:#7CC79A;--mint-d:#56A577;--board:#3F6B4F;--pink:#F4A6C0;--sky:#7FB3E8;--yellow:#F2D16B;--line:#EAD7C0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#F1DFC8;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--brown);font-size:15px}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--cream);position:relative;box-shadow:0 0 30px #0001;padding-bottom:84px}
+button{font-family:inherit}
+.btn{border:none;border-radius:16px;padding:12px 14px;font-size:15px;font-weight:800;background:var(--peach);color:var(--brown);box-shadow:0 3px 0 var(--peach-d);cursor:pointer;transition:transform .05s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--peach-d)}
+.btn.sec{background:#fff;box-shadow:0 3px 0 var(--line)}
+.btn.mint{background:var(--mint);color:#fff;box-shadow:0 3px 0 var(--mint-d)}
+.btn.red{background:#F08A7E;color:#fff;box-shadow:0 3px 0 #C9665B}
+.btn.small{padding:7px 10px;font-size:13px;border-radius:12px;white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.wide{width:100%}
+input,textarea,select{font-family:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;color:var(--brown);width:100%}
+textarea{resize:none;height:110px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--peach)}
+h2{margin:6px 0 10px;font-size:20px}
+h3{margin:14px 0 8px;font-size:16px}
+.muted{color:#9B8370;font-size:13px}
+.card{background:#fff;border-radius:18px;padding:14px;margin:10px 12px;box-shadow:0 2px 0 var(--line)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#FFE7D6;font-size:12px;font-weight:700}
+.chip.mint{background:#DDF3E5}.chip.yel{background:#FFF1BF}.chip.gray{background:#EEE}
+
+#testbar{max-width:480px;margin:0 auto;background:#5A3E2B;color:#fff;font-size:12px;padding:6px 10px;display:flex;align-items:center;gap:8px}
+#testbar select{width:auto;font-size:12px;padding:3px 6px;border-radius:8px;border:none;flex:1}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;gap:8px}
+.logo{font-weight:900;font-size:15px;white-space:nowrap}
+.me-chip{white-space:nowrap;flex:none;display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:3px 10px 3px 3px;font-weight:800;font-size:13px;box-shadow:0 2px 0 var(--line)}
+.me-chip .mini{width:26px;height:26px;border-radius:50%;background:#FFE7D6;overflow:hidden}
+.me-chip .mini svg{width:26px;margin-top:-1px}
+
+/* 교실 */
+.room{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;user-select:none;cursor:pointer}
+.wall{position:absolute;left:0;right:0;top:0;height:34%;background:linear-gradient(#FDEBD0,#F9DDB6)}
+.wall:after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:#C98E5A}
+.floor{position:absolute;left:0;right:0;top:34%;bottom:0;background:repeating-linear-gradient(90deg,#EDC08A 0 44px,#E3B27A 44px 46px)}
+.board{position:absolute;left:7%;right:7%;top:2.5%;height:21%;background:var(--board);border:7px solid #B07A4A;border-radius:12px;color:#fff;padding:8px 12px;overflow:hidden;box-shadow:inset 0 0 20px #0003}
+.throne{position:absolute;left:50%;top:46%;width:23%;transform:translate(-50%,-100%);z-index:30;pointer-events:none}
+.throne svg{width:100%;display:block;overflow:visible}
+.desk{position:absolute;left:38%;width:24%;top:37.5%;height:7%;z-index:35;pointer-events:none}
+.desk .top{height:22%;background:#B07A4A;border-radius:4px;border:2px solid #5A3E2B}
+.desk .front{position:absolute;left:6%;right:6%;top:18%;bottom:0;background:#C98E5A;border:2px solid #5A3E2B;border-top:none;border-radius:0 0 6px 6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#FFF6E9}
+.tbubble{position:absolute;left:62.5%;top:27%;max-width:36%;z-index:40;background:#fff;border:2.5px solid var(--brown);border-radius:14px;padding:5px 9px;font-size:12px;font-weight:900;line-height:1.3;box-shadow:0 2px 0 #0002;pointer-events:none}
+.tbubble:before{content:"";position:absolute;left:-9px;top:10px;border:5px solid transparent;border-right:7px solid var(--brown)}
+.tbubble:after{content:"";position:absolute;left:-5px;top:11px;border:4px solid transparent;border-right:5.5px solid #fff}
+.tbubble.vote{background:#E8F7EE}.tbubble.vote:after{border-right-color:#E8F7EE}
+.tbubble.done{background:#FFF6CF}.tbubble.done:after{border-right-color:#FFF6CF}
+.tbubble.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.board .b-title{font-weight:900;font-size:16px;margin:4px 0 2px;line-height:1.25}
+.board .b-content{font-size:12px;opacity:.9;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.board .b-stage{font-size:12px;font-weight:800;background:#ffffff22;display:inline-block;padding:2px 8px;border-radius:999px}
+.deco{position:absolute;font-size:22px;pointer-events:none}
+.char{position:absolute;width:12%;transform:translate(-50%,-100%);transition:left .7s ease, top .7s ease}
+.char svg{width:100%;display:block;filter:drop-shadow(0 2px 0 #0001)}
+.lbl{position:absolute;transform:translate(-50%,-6px);font-size:9px;font-weight:800;background:#fffd;border-radius:6px;padding:0 4px;white-space:nowrap;z-index:300;pointer-events:none;transition:left .7s ease, top .7s ease}
+.lbl.me{background:var(--peach)}
+.char.me svg{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.bubble{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--brown);border-radius:10px;padding:2px 6px;font-size:10.5px;font-weight:700;white-space:nowrap;max-width:118px;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;z-index:2}
+.bubble.adopted{border-color:#D9A21E;background:#FFF6CF}
+.badge{position:absolute;top:-4px;right:-6px;font-size:12px}
+.roominfo{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:13px;font-weight:700;gap:8px}
+
+.bottombar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--cream) 25%);z-index:20}
+.bottombar .btn{flex:1}
+
+/* 모달 */
+.overlay{position:fixed;inset:0;background:#3a2a1f66;display:flex;align-items:flex-end;justify-content:center;z-index:50;animation:fade .15s}
+.sheet{background:var(--cream);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px)}}
+@keyframes fade{from{opacity:0}}
+.sheet .close{float:right}
+#busy{position:fixed;right:10px;bottom:90px;z-index:98;background:#fff;color:var(--brown);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;box-shadow:0 2px 10px #0002;display:none}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{background:var(--brown);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;animation:fade .2s;box-shadow:0 4px 14px #0003}
+
+/* 꾸미기 */
+.preview{width:150px;margin:0 auto;background:radial-gradient(circle at 50% 60%,#FFE7D6 0 55%,transparent 56%);padding:6px 10px}
+.hs{position:relative}
+.hs-btn{position:absolute;top:50%;transform:translateY(-60%);z-index:5;width:30px;height:30px;border-radius:50%;border:none;background:#fff;color:var(--brown);font-size:12px;font-weight:900;box-shadow:0 2px 6px #0002;cursor:pointer;visibility:hidden}
+.hs-btn.l{left:2px}.hs-btn.r{right:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 34px 8px;scrollbar-width:thin;scrollbar-color:#E2C6A8 transparent}
+.items{position:relative;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:86px;gap:8px;overflow-x:auto;padding:4px 34px 10px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#E2C6A8 transparent}
+.items .opt{scroll-snap-align:start;user-select:none}
+.tabs::-webkit-scrollbar,.items::-webkit-scrollbar{height:6px}
+.tabs::-webkit-scrollbar-thumb,.items::-webkit-scrollbar-thumb{background:#E2C6A8;border-radius:3px}
+.tab{user-select:none}
+.tab{flex:none;border:none;background:#fff;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;color:var(--brown);box-shadow:0 2px 0 var(--line);cursor:pointer}
+.tab.on{background:var(--peach)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 12px}
+.opt{background:#fff;border-radius:14px;border:3px solid transparent;padding:4px 2px 6px;text-align:center;font-size:11px;font-weight:700;position:relative;cursor:pointer;box-shadow:0 2px 0 var(--line)}
+.opt svg{width:62%;display:block;margin:0 auto}
+.opt.sel{border-color:var(--peach-d);background:#FFF1E6}
+.opt.locked{background:#F3EDE6}
+.opt.locked svg{opacity:.35;filter:grayscale(1)}
+.opt .lock{position:absolute;top:2px;right:4px;font-size:14px}
+.opt .sp{position:absolute;top:2px;left:4px;font-size:12px}
+.swatch{width:70%;aspect-ratio:1;border-radius:50%;margin:4px auto 2px;border:2px solid #0002}
+
+/* 투표, 결과 */
+.vcard{background:#fff;border-radius:16px;padding:14px;border:3px solid #fff;margin:10px 12px;box-shadow:0 2px 0 var(--line);cursor:pointer;display:flex;gap:10px;align-items:center}
+.vcard.sel{border-color:var(--peach-d);background:#FFF1E6}
+.vcard .num{width:32px;height:32px;border-radius:50%;background:#FFE7D6;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.vcard.sel .num{background:var(--peach)}
+.vcard .txt{flex:1;font-weight:800}
+.big-count{font-size:30px;font-weight:900;text-align:center;margin:4px 0}
+.bar{margin:10px 0}
+.bar .lab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:4px;gap:8px}
+.bar .track{height:22px;background:#F3E6D7;border-radius:999px;overflow:hidden}
+.bar .fill{height:100%;background:var(--sky);border-radius:999px;transition:width .6s}
+.bar.win .fill{background:var(--peach)}
+.oplist .op{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;gap:10px;align-items:center;box-shadow:0 2px 0 var(--line)}
+.oplist .op .who{font-size:11px;color:#9B8370;font-weight:700}
+.oplist .op.adopted{background:#FFF6CF}
+.oplist .op .t{flex:1;font-weight:700}
+.stepper{display:flex;gap:4px;margin:8px 0}
+.stepper div{flex:1;text-align:center;padding:6px 0;border-radius:10px;background:#F3E6D7;font-size:12px;font-weight:800}
+.stepper div.on{background:var(--peach)}
+.stepper div.done{background:#DDF3E5}
+table.st{width:100%;border-collapse:collapse;font-size:13px}
+table.st td,table.st th{padding:4px;border-bottom:1px solid var(--line);text-align:left}
+table.st input{padding:6px;font-size:14px}
+.login{padding:30px 20px;text-align:center}
+.login .icon{width:110px;margin:10px auto}
+.login .chars{display:flex;justify-content:center;gap:4px;margin:6px 0 16px}
+.login .chars svg{width:52px}
+.ck{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding:2px}
+.ck label{display:flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;box-shadow:0 2px 0 var(--line);cursor:pointer}
+.ck input{width:auto;margin:0}
+.ck .grp{width:100%;font-size:12px;color:#9B8370;font-weight:800;margin-top:4px}
+.empty{text-align:center;padding:30px 10px;color:#9B8370}
+pre.minutes{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.55;margin:0}
+</style>
+</head>
+<body>
+<div id="testbar"></div>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   캐릭캐릭체인지 - 우리반 Unlock!  (첫 버전: 브라우저 저장)
+   - 모든 자료 읽기/쓰기는 아래 "Api" 부분을 거칩니다.
+     2단계에서 이 부분만 구글 시트(Apps Script)로 바꿉니다.
+   ========================================================= */
+/* ★★★ 여기에 Apps Script 웹 앱 주소를 넣어요 ★★★
+   예) const API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
+   비워 두면 인터넷 없이 이 기기 안에서만 동작하는 시험 모드가 돼요. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyo9vrNNQUlriclfUDRbwLjcA1R2z-PC38TYmSaTpIAG734T5Pa_EuGiFXWxnsSlWCd-w/exec';
+const REMOTE = !!API_URL;
+const TEST_MODE = !REMOTE;        // 시험 모드 띠(사용자 바꾸기) 보이기
+const KEY = 'unlock_v1';
+const ME_KEY = 'unlock_me';
+
+/* ---------- 꾸미기 목록 ---------- */
+const SKINS = ['#FFE3CC','#F7CFA8','#E5AE80','#C08457','#8C5B3C'];
+const PALETTE = ['#5A3E2B','#2E2A28','#E8B04A','#E86A5A','#F4A6C0','#7FB3E8','#7CC79A','#B59AE0','#FFFFFF','#F28C38'];
+// [아이디, 이름, 1=특별 아이템(해금 필요)]
+const PARTS = [
+  {key:'hair', name:'머리', items:[['short','짧은 머리'],['bob','단발'],['twin','양갈래'],['long','긴 머리'],['spiky','삐죽 머리'],['bun','똥머리'],
+    ['mohawk','모히칸',1],['buzz','삭발',1],['queue','변발',1],['queen','중전마마 머리',1]]},
+  {key:'hairColor', name:'머리색', colors:PALETTE},
+  {key:'face', name:'표정', items:[['smile','방긋'],['happy','활짝'],['wink','윙크'],['wow','놀람'],['sleepy','졸림']]},
+  {key:'skin', name:'피부', colors:SKINS},
+  {key:'top', name:'윗옷', items:[['tee','티셔츠'],['stripe','줄무늬'],['hoodie','후드티'],['shirt','셔츠'],
+    ['rainbow','무지개 옷',1],['padding','패딩',1],['apron','앞치마',1],['bib','턱받이',1]]},
+  {key:'topColor', name:'윗옷색', colors:PALETTE},
+  {key:'bottom', name:'바지·치마', items:[['pants','긴바지'],['shorts','반바지'],['skirt','치마'],
+    ['rainbowtights','무지개 쫄쫄이',1],['bellbottom','나팔바지',1],['stripepants','줄무늬 바지',1]]},
+  {key:'bottomColor', name:'아래색', colors:PALETTE},
+  {key:'outfit', name:'원피스·의상', items:[['none','안 입기'],['dress','원피스'],
+    ['pig','돼지 인형탈',1],['princess','공주 드레스',1],['hanbok','중전 한복',1],['aladdin','알라딘 옷',1]]},
+  {key:'shoes', name:'신발', items:[['sneakers','운동화'],['boots','장화'],['loafers','구두'],['skates','롤러스케이트',1],['heels','하이힐',1],['ugg','어그부츠',1]]},
+  {key:'hat', name:'모자·머리띠', items:[['none','없음'],['cap','야구모자'],['beanie','털모자'],['ribbon','리본'],
+    ['crown','왕관',1],['star','별 머리띠',1],['cat','고양이 귀',1],['bunny','토끼 귀',1],['bear','곰 귀',1],['puppy','강아지 귀',1],['fox','여우 귀',1],['frog','개구리 머리띠',1],['antler','사슴뿔',1]]},
+  {key:'eye', name:'얼굴 소품', items:[['none','없음'],['glasses','안경'],['sunglasses','선글라스',1],['heart','하트 안경',1],['pignose','돼지코',1]]},
+  {key:'acc', name:'몸 소품', items:[['none','없음'],['scarf','목도리'],['bag','책가방'],['wings','천사 날개',1],['butterfly','나비 날개',1],['bat','박쥐 날개',1],['cape','망토',1]]},
+];
+// 특별 아이템 목록 (아이디 → [부위, 이름])
+const SPECIAL = {};
+PARTS.forEach(p=>(p.items||[]).forEach(([id,name,sp])=>{ if(sp) SPECIAL[id]=[p.key,name]; }));
+const SPECIAL_IDS = Object.keys(SPECIAL);
+const COVER_KEYS = ['top','topColor','bottom','bottomColor'];   // 원피스·의상을 입으면 가려지는 부위
+
+/* ---------- 캐릭터 그리기 (SVG) ---------- */
+function drawChar(c){
+  c={outfit:'none',eye:'none',...c};
+  const O='#5A3E2B', sw=`stroke="${O}" stroke-width="1.6" stroke-linejoin="round"`, thin=`stroke="${O}" stroke-width="1.1"`;
+  const sk=c.skin, hc=c.hairColor, tc=c.topColor, bc=c.bottomColor, of=c.outfit;
+  const PINK='#F6B3C6', hideHair=of==='pig', longGown=of==='princess'||of==='hanbok';
+  let s='<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E86A5A"/><stop offset=".25" stop-color="#F28C38"/><stop offset=".5" stop-color="#F2D16B"/><stop offset=".75" stop-color="#7CC79A"/><stop offset="1" stop-color="#7FB3E8"/></linearGradient></defs>';
+
+  // 1) 등 뒤 소품
+  if(c.acc==='wings') s+=`<ellipse cx="25" cy="80" rx="15" ry="21" fill="#fff" ${sw} transform="rotate(-25 25 80)"/><ellipse cx="75" cy="80" rx="15" ry="21" fill="#fff" ${sw} transform="rotate(25 75 80)"/>`;
+  if(c.acc==='butterfly') s+=`<path d="M50 78 Q20 50 15 68 Q13 86 50 82 Z" fill="#B59AE0" ${sw}/><path d="M50 78 Q80 50 85 68 Q87 86 50 82 Z" fill="#B59AE0" ${sw}/><path d="M50 84 Q25 90 27 104 Q38 109 50 88 Z" fill="#F4A6C0" ${sw}/><path d="M50 84 Q75 90 73 104 Q62 109 50 88 Z" fill="#F4A6C0" ${sw}/><circle cx="25" cy="69" r="3" fill="#fff"/><circle cx="75" cy="69" r="3" fill="#fff"/>`;
+  if(c.acc==='bat') s+=`<path d="M48 76 L13 61 Q16 72 9 78 Q20 78 17 88 Q26 82 29 93 Q34 84 48 86 Z" fill="#5B4A7A" ${sw}/><path d="M52 76 L87 61 Q84 72 91 78 Q80 78 83 88 Q74 82 71 93 Q66 84 52 86 Z" fill="#5B4A7A" ${sw}/>`;
+  if(c.acc==='cape') s+=`<path d="M35 70 L22 122 L78 122 L65 70 Z" fill="#D9453B" ${sw}/>`;
+  if(c.acc==='bag') s+=`<rect x="25" y="72" width="50" height="30" rx="9" fill="#7FB3E8" ${sw}/>`;
+
+  // 2) 인형탈 모자, 뒷머리
+  if(of==='pig') s+=`<path d="M27 30 L25 10 L41 21 Z" fill="${PINK}" ${sw}/><path d="M73 30 L75 10 L59 21 Z" fill="${PINK}" ${sw}/><path d="M29 24 L28 15 L36 21 Z" fill="#E88FA8"/><path d="M71 24 L72 15 L64 21 Z" fill="#E88FA8"/><circle cx="50" cy="46" r="29" fill="${PINK}" ${sw}/>`;
+  if(!hideHair){
+    if(c.hair==='long') s+=`<path d="M24 44 Q24 20 50 20 Q76 20 76 44 L79 86 Q50 94 21 86 Z" fill="${hc}" ${sw}/>`;
+    if(c.hair==='twin') s+=`<circle cx="21" cy="56" r="10" fill="${hc}" ${sw}/><circle cx="79" cy="56" r="10" fill="${hc}" ${sw}/>`;
+    if(c.hair==='queue'){ for(let i=0;i<6;i++) s+=`<ellipse cx="${66+i*2.8}" cy="${40+i*11}" rx="4.6" ry="6.6" fill="${hc}" ${sw}/>`; s+=`<path d="M80 99 l-6 7 h12 z" fill="#E86A5A" ${sw}/>`; }
+  }
+
+  // 3) 다리, 신발
+  const legs=`<rect x="37" y="100" width="10" height="23" rx="3" fill="${sk}" ${sw}/><rect x="53" y="100" width="10" height="23" rx="3" fill="${sk}" ${sw}/>`;
+  if(of==='pig') s+=`<rect x="36" y="104" width="12" height="20" rx="5" fill="${PINK}" ${sw}/><rect x="52" y="104" width="12" height="20" rx="5" fill="${PINK}" ${sw}/>`;
+  else if(of==='dress' || (of==='none' && ['shorts','skirt'].includes(c.bottom))) s+=legs;
+  if(of==='pig') s+=`<ellipse cx="42" cy="125" rx="7" ry="4" fill="#C97A92" ${sw}/><ellipse cx="58" cy="125" rx="7" ry="4" fill="#C97A92" ${sw}/>`;
+  else if(!longGown){
+    if(c.shoes==='boots') s+=`<rect x="34" y="113" width="14" height="14" rx="4" fill="#F2D16B" ${sw}/><rect x="52" y="113" width="14" height="14" rx="4" fill="#F2D16B" ${sw}/>`;
+    else if(c.shoes==='skates') s+=[33.5,51.5].map(x=>`<rect x="${x}" y="111" width="15" height="13" rx="4" fill="#F4A6C0" ${sw}/><path d="M${x+3} 115 h9 M${x+3} 118.5 h9" stroke="#fff" stroke-width="1.6"/><rect x="${x-1}" y="123" width="17" height="3.4" rx="1.5" fill="#B8B0A8" ${thin}/><circle cx="${x+3}" cy="128.5" r="2.8" fill="#7FB3E8" ${thin}/><circle cx="${x+12}" cy="128.5" r="2.8" fill="#7FB3E8" ${thin}/>`).join('');
+    else if(c.shoes==='heels') s+=`<path d="M33.5 121 Q41 117.5 48.5 121 L48.5 126 L35 126 Z" fill="#E86A5A" ${sw}/><rect x="34.2" y="125.5" width="2.4" height="5.5" rx="1" fill="#E86A5A" ${thin}/><path d="M51.5 121 Q59 117.5 66.5 121 L65 126 L51.5 126 Z" fill="#E86A5A" ${sw}/><rect x="63.4" y="125.5" width="2.4" height="5.5" rx="1" fill="#E86A5A" ${thin}/>`;
+    else if(c.shoes==='ugg') s+=[33,51].map(x=>`<rect x="${x}" y="110" width="16" height="18" rx="6" fill="#D9B48A" ${sw}/><rect x="${x-1}" y="108" width="18" height="6" rx="3" fill="#FFF3E0" ${sw}/><path d="M${x+3} 121 h10" stroke="#B88F63" stroke-width="1.2"/>`).join('');
+    else { const f=c.shoes==='loafers'?'#7A4A2A':'#FFFFFF';
+      s+=`<ellipse cx="41" cy="124.5" rx="8.5" ry="4.8" fill="${f}" ${sw}/><ellipse cx="59" cy="124.5" rx="8.5" ry="4.8" fill="${f}" ${sw}/>`; }
+  }
+
+  // 4) 아래옷
+  if(of==='none'){
+    if(c.bottom==='pants'||c.bottom==='stripepants') s+=`<path d="M34 97 L66 97 L66 121 L52.5 121 L50 106 L47.5 121 L34 121 Z" fill="${bc}" ${sw}/>`;
+    if(c.bottom==='stripepants') s+=`<path d="M38 99 V120 M42.5 99 V120 M57.5 99 V120 M62 99 V120" stroke="#fff" stroke-width="1.8"/>`;
+    if(c.bottom==='shorts') s+=`<path d="M34 97 L66 97 L66 111 L52 111 L50 104 L48 111 L34 111 Z" fill="${bc}" ${sw}/>`;
+    if(c.bottom==='skirt') s+=`<path d="M34 97 L66 97 L73 114 L27 114 Z" fill="${bc}" ${sw}/>`;
+    if(c.bottom==='rainbowtights') s+=`<rect x="36.5" y="98" width="11" height="25" rx="4" fill="url(#rb)" ${sw}/><rect x="52.5" y="98" width="11" height="25" rx="4" fill="url(#rb)" ${sw}/><rect x="34" y="96" width="32" height="7" rx="3" fill="#E86A5A" ${sw}/>`;
+    if(c.bottom==='bellbottom') s+=`<path d="M34 97 L66 97 L66 108 L71 122 L52.5 122 L50 106 L47.5 122 L29 122 L34 108 Z" fill="${bc}" ${sw}/>`;
+  }
+  if(of==='aladdin') s+=`<path d="M33 98 L67 98 Q76 112 65 123 L54 123 Q53 111 50 108 Q47 111 46 123 L35 123 Q24 112 33 98 Z" fill="${bc}" ${sw}/>`;
+
+  // 5) 윗옷 / 원피스·의상
+  const tee=(f,body='M34 70 Q50 66 66 70 L68 100 L32 100 Z')=>`<path d="M35 70 L23 86 L29 90.5 L37 80 Z" fill="${f}" ${sw}/><path d="M65 70 L77 86 L71 90.5 L63 80 Z" fill="${f}" ${sw}/><path d="${body}" fill="${f}" ${sw}/>`;
+  let handC=sk;
+  if(of==='none'){
+    if(c.top==='hoodie') s+=`<path d="M37 68 Q50 58 63 68 Q50 74 37 68 Z" fill="${tc}" ${sw}/>`;
+    if(c.top==='padding') s+=`<path d="M34 69 L20 86 L28 93 L38 81 Z" fill="${tc}" ${sw}/><path d="M66 69 L80 86 L72 93 L62 81 Z" fill="${tc}" ${sw}/><path d="M32 69 Q50 62 68 69 L71 102 Q50 106 29 102 Z" fill="${tc}" ${sw}/><path d="M31 79 Q50 83 69 79 M30.5 90 Q50 94 69.5 90 M24 84 L31 90 M76 84 L69 90" fill="none" ${thin}/><path d="M50 67 V104" ${thin}/><path d="M39 67 Q50 73 61 67 L61 62 Q50 68 39 62 Z" fill="${tc}" ${sw}/>`;
+    else s+=tee(c.top==='rainbow'?'url(#rb)':tc);
+    if(c.top==='stripe') s+=`<path d="M33.5 78 H66.5 M33 86 H67 M32.5 94 H67.5" stroke="#fff" stroke-width="3"/>`;
+    if(c.top==='hoodie') s+=`<path d="M41 88 h18 v8 h-18 z" fill="none" stroke="${O}" stroke-width="1.4"/><path d="M46 70 v8 M54 70 v8" stroke="#fff" stroke-width="1.6"/>`;
+    if(c.top==='shirt') s+=`<path d="M43 68 L50 77 L57 68 Z" fill="#fff" ${sw}/><circle cx="50" cy="84" r="1.6" fill="${O}"/><circle cx="50" cy="92" r="1.6" fill="${O}"/>`;
+    if(c.top==='apron') s+=`<path d="M44 68 L40 77 M56 68 L60 77" stroke="#fff" stroke-width="2.6"/><path d="M38 76 L62 76 L65 109 L35 109 Z" fill="#FFFFFF" ${sw}/><path d="M43 91 h14 v9 h-14 z" fill="#FFE1EA" ${thin}/><path d="M35.6 105.5 H64.4" stroke="#F4A6C0" stroke-width="2.6"/>`;
+    if(c.top==='bib') s+=`<path d="M37 66 Q50 62 63 66 Q65 84 50 88 Q35 84 37 66 Z" fill="#fff" ${sw}/><path d="M39.5 68 Q50 65 60.5 68 Q62 82 50 85.5 Q38 82 39.5 68 Z" fill="none" stroke="#F4A6C0" stroke-width="1.6" stroke-dasharray="2 2"/><path d="M50 81 l-3.4 -3.4 a2.3 2.3 0 0 1 3.4 -3.1 a2.3 2.3 0 0 1 3.4 3.1 z" fill="#E86A5A"/>`;
+  }
+  if(of==='dress') s+=tee(tc,'M34 70 Q50 66 66 70 L74 114 L26 114 Z')+`<path d="M36 84 H64" stroke="#fff" stroke-width="2.5"/>`;
+  if(of==='pig'){ handC=PINK; s+=tee(PINK,'M32 70 Q50 64 68 70 L71 108 Q50 114 29 108 Z')+`<ellipse cx="50" cy="91" rx="11" ry="12" fill="#FBD3DF"/>`; }
+  if(of==='princess') s+=`<path d="M36 70 Q50 66 64 70 L65 88 Q84 104 83 125 Q50 133 17 125 Q16 104 35 88 Z" fill="${tc}" ${sw}/><path d="M20 118 Q27 124 34 119 Q42 125 50 120 Q58 125 66 119 Q73 124 80 118" fill="none" stroke="#fff" stroke-width="2"/><path d="M35 87 Q50 93 65 87" fill="none" stroke="#F2D16B" stroke-width="3"/><path d="M33 77 L25 89 L29 92 L36 83 Z" fill="${sk}" ${sw}/><path d="M67 77 L75 89 L71 92 L64 83 Z" fill="${sk}" ${sw}/><circle cx="32" cy="73" r="7" fill="${tc}" ${sw}/><circle cx="68" cy="73" r="7" fill="${tc}" ${sw}/><circle cx="50" cy="76" r="2.6" fill="#F2D16B" ${thin}/>`;
+  if(of==='hanbok') s+=`<path d="M33 86 L67 86 L77 127 Q50 132 23 127 Z" fill="#C8323C" ${sw}/><path d="M26 120 Q50 125 74 120" fill="none" stroke="#E8B04A" stroke-width="3"/><path d="M36 69 L20 88 L29 95 L38 82 Z" fill="#3E8E5A" ${sw}/><path d="M64 69 L80 88 L71 95 L62 82 Z" fill="#3E8E5A" ${sw}/><path d="M21.5 89.5 L28.5 94.5 M78.5 89.5 L71.5 94.5" stroke="#fff" stroke-width="3"/><path d="M34 70 Q50 65 66 70 L70 104 Q60 99 50 104 Q40 99 30 104 Z" fill="#3E8E5A" ${sw}/><path d="M43 68 L50 82 L57 68" fill="none" stroke="#fff" stroke-width="3"/><path d="M52 82 l8 12 M52 82 l3 14" stroke="#C8323C" stroke-width="2.6" stroke-linecap="round"/><circle cx="40" cy="94" r="2.2" fill="#E8B04A"/><circle cx="61" cy="95" r="2.2" fill="#E8B04A"/>`;
+  if(of==='aladdin') s+=`<path d="M35 70 L24 86 L29 89 L37 79 Z" fill="${sk}" ${sw}/><path d="M65 70 L76 86 L71 89 L63 79 Z" fill="${sk}" ${sw}/><path d="M34 70 Q50 66 66 70 L68 100 L32 100 Z" fill="${sk}" ${sw}/><path d="M34 70 Q39 68 43 69 L41 100 L32 100 Z" fill="${tc}" ${sw}/><path d="M66 70 Q61 68 57 69 L59 100 L68 100 Z" fill="${tc}" ${sw}/><path d="M35 74 L38 96 M65 74 L62 96" stroke="#F2D16B" stroke-width="1.6"/><rect x="31" y="94" width="38" height="8" rx="3" fill="#E86A5A" ${sw}/><path d="M60 100 l5 12 l-7 -2 z" fill="#E86A5A" ${sw}/>`;
+  // 손
+  s+=`<circle cx="26" cy="91" r="4.5" fill="${handC}" ${sw}/><circle cx="74" cy="91" r="4.5" fill="${handC}" ${sw}/>`;
+  // 몸 앞 소품
+  if(c.acc==='bag') s+=`<path d="M39 71 L39 99 M61 71 L61 99" stroke="#4A7FB5" stroke-width="3.2"/>`;
+  if(c.acc==='scarf') s+=`<path d="M35 68 Q50 76 65 68 L65 75 Q50 83 35 75 Z" fill="#E86A5A" ${sw}/><rect x="56" y="74" width="7" height="14" rx="2" fill="#E86A5A" ${sw}/>`;
+
+  // 6) 얼굴, 앞머리
+  if(c.hair==='bun'&&!hideHair) s+=`<circle cx="50" cy="17" r="9" fill="${hc}" ${sw}/>`;
+  s+=`<circle cx="50" cy="46" r="24" fill="${sk}" ${sw}/>`;
+  const H={
+    short:'M26 46 Q24 20 50 20 Q76 20 74 46 Q70 32 58 30 Q50 36 40 30 Q30 34 26 46 Z',
+    bob:'M24 62 Q19 20 50 20 Q81 20 76 62 L70 62 Q72 38 60 32 Q50 38 40 32 Q28 38 30 62 Z',
+    twin:'M26 44 Q26 20 50 20 Q74 20 74 44 Q64 30 50 29 Q36 30 26 44 Z',
+    long:'M26 46 Q24 20 50 20 Q76 20 74 46 Q66 31 50 31 Q34 31 26 46 Z',
+    spiky:'M26 44 L21 30 L32 30 L29 17 L42 24 L50 11 L58 24 L71 17 L68 30 L79 30 L74 44 Q64 32 50 32 Q36 32 26 44 Z',
+    bun:'M26 44 Q26 22 50 22 Q74 22 74 44 Q64 31 50 30 Q36 31 26 44 Z'
+  };
+  if(!hideHair){
+    if(['mohawk','buzz','queue'].includes(c.hair)) s+=`<path d="M26.5 42 Q27 21.5 50 21.5 Q73 21.5 73.5 42 Q62 33 50 33 Q38 33 26.5 42 Z" fill="${hc}" fill-opacity="${c.hair==='buzz'?.45:.25}"/>`;
+    if(c.hair==='mohawk') s+=`<path d="M44 27 L41 7 L47 14 L50 2 L53 14 L59 7 L56 27 Q50 25 44 27 Z" fill="${hc}" ${sw}/>`;
+    else if(c.hair==='queue') s+=`<path d="M39 26 Q50 16 61 26 Q50 23 39 26 Z" fill="${hc}" ${sw}/>`;
+    else if(c.hair==='queen') s+=`<path d="${H.twin}" fill="${hc}" ${sw}/><ellipse cx="50" cy="19" rx="31" ry="11" fill="${hc}" ${sw}/><path d="M22 18 Q50 29 78 18 M26 13 Q50 23 74 13" fill="none" stroke="#00000030" stroke-width="2"/><rect x="11" y="23" width="78" height="3.4" rx="1.7" fill="#E8B04A" ${thin}/><circle cx="50" cy="9" r="3.6" fill="#E8B04A" ${thin}/><circle cx="37" cy="12" r="2.5" fill="#7FB3E8" ${thin}/><circle cx="63" cy="12" r="2.5" fill="#E86A5A" ${thin}/>`;
+    else if(c.hair!=='buzz') s+=`<path d="${H[c.hair]||H.short}" fill="${hc}" ${sw}/>`;
+  }
+  s+=`<circle cx="35" cy="55" r="4" fill="#F4A6C0" opacity=".65"/><circle cx="65" cy="55" r="4" fill="#F4A6C0" opacity=".65"/>`;
+  const dot=(x,r=2.8)=>`<circle cx="${x}" cy="48" r="${r}" fill="${O}"/><circle cx="${x+0.9}" cy="47" r="0.9" fill="#fff"/>`;
+  const smile=`<path d="M45 57 Q50 62 55 57" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`;
+  const L=`stroke="${O}" stroke-width="2.2" fill="none" stroke-linecap="round"`;
+  if(c.face==='happy') s+=`<path d="M37 49 Q41 44 45 49" ${L}/><path d="M55 49 Q59 44 63 49" ${L}/><path d="M44 56 Q50 65 56 56 Z" fill="#E86A5A" ${sw}/>`;
+  else if(c.face==='wink') s+=dot(41)+`<path d="M55 48 Q59 45 63 48" ${L}/>`+smile;
+  else if(c.face==='wow') s+=dot(41,3.5)+dot(59,3.5)+`<circle cx="50" cy="59" r="3.4" fill="#E86A5A" ${sw}/>`;
+  else if(c.face==='sleepy') s+=`<path d="M37 48 Q41 51 45 48" ${L}/><path d="M55 48 Q59 51 63 48" ${L}/><path d="M47 58 Q50 60 53 58" ${L}/>`;
+  else s+=dot(41)+dot(59)+smile;
+
+  // 7) 얼굴 소품
+  if(c.eye==='glasses') s+=`<circle cx="41" cy="48" r="6.5" fill="#ffffff55" stroke="${O}" stroke-width="2"/><circle cx="59" cy="48" r="6.5" fill="#ffffff55" stroke="${O}" stroke-width="2"/><path d="M47.5 48 H52.5" stroke="${O}" stroke-width="2"/>`;
+  if(c.eye==='sunglasses') s+=`<rect x="32.5" y="43" width="15.5" height="10" rx="4" fill="#2E2A28" ${sw}/><rect x="52" y="43" width="15.5" height="10" rx="4" fill="#2E2A28" ${sw}/><path d="M48 46 H52" stroke="${O}" stroke-width="2"/><path d="M35.5 45.6 h4 M55 45.6 h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`;
+  if(c.eye==='heart') s+=`<path d="M41 54.5 l-6.6 -6.4 a3.9 3.9 0 0 1 6.6 -5.2 a3.9 3.9 0 0 1 6.6 5.2 z" fill="#E86A5A" fill-opacity=".9" ${sw}/><path d="M59 54.5 l-6.6 -6.4 a3.9 3.9 0 0 1 6.6 -5.2 a3.9 3.9 0 0 1 6.6 5.2 z" fill="#E86A5A" fill-opacity=".9" ${sw}/><path d="M47.4 47 H52.6" stroke="${O}" stroke-width="2"/>`;
+  if(c.eye==='pignose') s+=`<ellipse cx="50" cy="53.5" rx="6.5" ry="4.6" fill="${PINK}" ${sw}/><ellipse cx="47.6" cy="53.5" rx="1.3" ry="2" fill="${O}"/><ellipse cx="52.4" cy="53.5" rx="1.3" ry="2" fill="${O}"/>`;
+
+  // 8) 모자·머리띠
+  const band=col=>`<path d="M27 37 Q50 12 73 37" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  if(c.hat==='cap') s+=`<path d="M26 36 Q26 15 50 15 Q74 15 74 36 Z" fill="#E86A5A" ${sw}/><path d="M60 34 Q76 32 86 37 Q80 41 60 39 Z" fill="#E86A5A" ${sw}/><circle cx="50" cy="15" r="2.4" fill="#fff" ${sw}/>`;
+  if(c.hat==='beanie') s+=`<path d="M25 38 Q25 13 50 13 Q75 13 75 38 Z" fill="#7CC79A" ${sw}/><rect x="23" y="33" width="54" height="9" rx="4.5" fill="#56A577" ${sw}/><circle cx="50" cy="11" r="5.5" fill="#fff" ${sw}/>`;
+  if(c.hat==='ribbon') s+=`<path d="M66 24 L56 16 L56 32 Z" fill="#F4A6C0" ${sw}/><path d="M66 24 L76 16 L76 32 Z" fill="#F4A6C0" ${sw}/><circle cx="66" cy="24" r="3.5" fill="#E86A5A" ${sw}/>`;
+  if(c.hat==='crown') s+=`<path d="M34 27 L33 9 L42 18 L50 5 L58 18 L67 9 L66 27 Z" fill="#F2D16B" ${sw}/><circle cx="50" cy="20" r="2.6" fill="#E86A5A"/><circle cx="41" cy="22" r="1.8" fill="#7FB3E8"/><circle cx="59" cy="22" r="1.8" fill="#7CC79A"/>`;
+  if(c.hat==='star') s+=band('#E86A5A')+`<path d="M50 6 L53.5 13.5 L61.5 14 L55.5 19.5 L57.5 27.5 L50 23 L42.5 27.5 L44.5 19.5 L38.5 14 L46.5 13.5 Z" fill="#F2D16B" ${sw}/>`;
+  if(c.hat==='cat') s+=`<path d="M28 32 L29 8 L45 22 Z" fill="${hc}" ${sw}/><path d="M72 32 L71 8 L55 22 Z" fill="${hc}" ${sw}/><path d="M31 26 L32 14 L40 22 Z" fill="#F4A6C0"/><path d="M69 26 L68 14 L60 22 Z" fill="#F4A6C0"/>`;
+  if(c.hat==='bunny') s+=`<ellipse cx="40" cy="12" rx="5.2" ry="11" fill="#fff" ${sw} transform="rotate(-12 40 12)"/><ellipse cx="40" cy="13" rx="2.5" ry="7.5" fill="#F4A6C0" transform="rotate(-12 40 13)"/><ellipse cx="60" cy="12" rx="5.2" ry="11" fill="#fff" ${sw} transform="rotate(12 60 12)"/><ellipse cx="60" cy="13" rx="2.5" ry="7.5" fill="#F4A6C0" transform="rotate(12 60 13)"/>`+band('#F4A6C0');
+  if(c.hat==='bear') s+=`<circle cx="31" cy="21" r="7" fill="#8C5B3C" ${sw}/><circle cx="31" cy="21" r="3.5" fill="#E5AE80"/><circle cx="69" cy="21" r="7" fill="#8C5B3C" ${sw}/><circle cx="69" cy="21" r="3.5" fill="#E5AE80"/>`+band('#8C5B3C');
+  if(c.hat==='puppy') s+=band('#7A4A2A')+`<ellipse cx="25" cy="40" rx="6" ry="13" fill="#A8744A" ${sw} transform="rotate(18 25 40)"/><ellipse cx="75" cy="40" rx="6" ry="13" fill="#A8744A" ${sw} transform="rotate(-18 75 40)"/>`;
+  if(c.hat==='fox') s+=`<path d="M28 31 L27 6 L44 20 Z" fill="#F28C38" ${sw}/><path d="M72 31 L73 6 L56 20 Z" fill="#F28C38" ${sw}/><path d="M29.5 17 L28.8 9 L35 14 Z" fill="#fff"/><path d="M70.5 17 L71.2 9 L65 14 Z" fill="#fff"/>`+band('#F28C38');
+  if(c.hat==='frog') s+=band('#7CC79A')+`<circle cx="38" cy="19" r="7" fill="#7CC79A" ${sw}/><circle cx="62" cy="19" r="7" fill="#7CC79A" ${sw}/><circle cx="38" cy="18" r="3.6" fill="#fff"/><circle cx="62" cy="18" r="3.6" fill="#fff"/><circle cx="38" cy="18" r="1.8" fill="${O}"/><circle cx="62" cy="18" r="1.8" fill="${O}"/>`;
+  if(c.hat==='antler') s+=`<path d="M35 26 L28 8 M30.5 14 L22 10 M29 11 L32 3 M65 26 L72 8 M69.5 14 L78 10 M71 11 L68 3" stroke="#8C5B3C" stroke-width="3.4" stroke-linecap="round" fill="none"/>`+band('#8C5B3C');
+  if(c.acc==='cape') s+=`<circle cx="50" cy="70" r="3.2" fill="#F2D16B" ${sw}/>`;
+  return s+'</svg>';
+}
+
+const ICON_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#FFB88C"/><path d="M170 232 V172 a86 86 0 0 1 172 0 V150" fill="none" stroke="#5A3E2B" stroke-width="34" stroke-linecap="round" transform="translate(40 -30) rotate(14 256 200)"/><rect x="118" y="222" width="276" height="214" rx="56" fill="#FFF6E9" stroke="#5A3E2B" stroke-width="16"/><circle cx="204" cy="318" r="15" fill="#5A3E2B"/><circle cx="308" cy="318" r="15" fill="#5A3E2B"/><path d="M222 358 Q256 388 290 358" fill="none" stroke="#5A3E2B" stroke-width="13" stroke-linecap="round"/><circle cx="174" cy="356" r="17" fill="#F4A6C0"/><circle cx="338" cy="356" r="17" fill="#F4A6C0"/></svg>`;
+document.getElementById('favicon').href='data:image/svg+xml,'+encodeURIComponent(ICON_SVG);
+
+/* ---------- 가상 자료 ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pad=n=>String(n).padStart(2,'0');
+function seed(){
+  const r=rng(42), pick=a=>a[Math.floor(r()*a.length)];
+  const basic=k=>PARTS.find(p=>p.key===k).items.map(i=>i[0]).filter(id=>!SPECIAL[id]);
+  const now=Date.now(), day=86400000;
+  const students=[];
+  for(let n=1;n<=25;n++){
+    students.push({no:n,name:'학생'+pad(n),pin:'0000',unlocked:[],x:null,y:null,lastSeen:0,
+      char:{skin:pick(SKINS),hair:pick(basic('hair')),hairColor:pick(['#5A3E2B','#2E2A28','#E8B04A','#7A4A2A','#5A3E2B']),face:pick(basic('face')),
+        top:pick(basic('top')),topColor:pick(PALETTE.slice(2)),bottom:pick(basic('bottom')),bottomColor:pick(['#5A3E2B','#7FB3E8','#2E2A28','#B59AE0','#7CC79A']),
+        shoes:pick(basic('shoes')),hat:r()<.6?'none':pick(basic('hat')),acc:r()<.7?'none':pick(basic('acc')),
+        outfit:r()<.12?'dress':'none',eye:r()<.2?'glasses':'none'}});
+  }
+  const agendas=[
+    {id:'A001',title:'교실 청소 당번 정하는 방법',content:'청소 당번을 어떻게 정하면 공평할까요?',stage:'끝',voteSeconds:60,voteEndAt:now-7*day+3600000,bonusTo:[4,12,20],winners:[4],winnerAwarded:true,createdAt:now-7*day},
+    {id:'A002',title:'쉬는 시간 공 사용 규칙',content:'반에 공이 1개라서 자꾸 다툼이 생겨요. 어떻게 하면 좋을까요?',stage:'의견받기',voteSeconds:60,voteEndAt:0,bonusTo:[3,11],createdAt:now-600000},
+  ];
+  let oid=1; const opinions=[], votes=[];
+  const addOp=(ag,no,text,adopted,at)=>{const o={id:'O'+String(oid++).padStart(3,'0'),agendaId:ag,no,text,adopted,at};opinions.push(o);return o;};
+  const a1=[[4,'번호 순서대로 돌아가며 해요',true],[12,'제비뽑기로 정해요',true],[20,'하고 싶은 사람이 먼저 신청해요',true],[7,'일주일마다 분단별로 바꿔요',false],[15,'청소 구역을 그림으로 붙여요',false]];
+  const o1=a1.map(([no,t,ad],i)=>addOp('A001',no,t,ad,now-7*day+i*60000));
+  const ad1=o1.filter(o=>o.adopted);
+  for(let n=1;n<=25;n++){const k=n<=12?0:(n<=20?1:2);votes.push({agendaId:'A001',no:n,opinionId:ad1[k].id,at:now-7*day+3000000});}
+  const a2=[[3,'공을 번갈아 가면서 써요',true],[11,'요일별로 분단마다 쓰는 날을 정해요',true],[5,'공을 2개 더 사 주세요!',false],[17,'쓰고 나면 제자리에 꼭 두기',false],[8,'가위바위보로 정해요',false],[21,'점심시간이랑 쉬는 시간 나눠 쓰기',false],[14,'공 쓰는 순서표를 뒤에 붙여요',false],[19,'번갈아 쓰자에 찬성!',false]];
+  a2.forEach(([no,t,ad],i)=>addOp('A002',no,t,ad,now-500000+i*40000));
+  [[4,'sunglasses'],[4,'crown'],[12,'pig'],[20,'mohawk'],[3,'butterfly'],[11,'heart']].forEach(([no,id])=>students[no-1].unlocked.push(id));
+  return {version:2,settings:{className:'우리반',teacherPw:'1234',currentAgendaId:'A002',pollSeconds:4},students,agendas,opinions,votes,nextOpinion:oid,nextAgenda:3};
+}
+
+/* ---------- Api (2단계에서 구글 시트로 바꿀 부분) ---------- */
+const Api={
+  load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}},
+  save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('⚠️ 저장하지 못했어요')}},
+};
+function migrate(d){
+  if(d&&d.version===1){   // 첫 버전 자료를 새 모양으로 바꾸기
+    d.students.forEach(st=>{const c=st.char;c.outfit='none';c.eye='none';
+      if(c.top==='dress'){c.outfit='dress';c.top='tee';}
+      if(c.acc==='glasses'){c.eye='glasses';c.acc='none';}});
+    d.agendas.forEach(a=>{a.unlockItems=a.unlockItem?[a.unlockItem]:[];delete a.unlockItem;a.bonusTo=[];});
+    d.version=2;
+  }
+  if(d&&d.version===2) d.agendas.forEach(a=>{delete a.unlockItems;if(a.stage==='끝'&&a.winnerAwarded===undefined)a.winnerAwarded=true;});
+  return d;
+}
+let db=null;
+if(!REMOTE){ db=migrate(Api.load()); if(!db||db.version!==2){db=seed();} Api.save(); }
+
+/* ---------- 도움 함수 ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const student=no=>db.students.find(s=>s.no===+no);
+const nm=no=>student(no)?.name||('학생'+pad(no));
+const cur=()=>db.agendas.find(a=>a.id===db.settings.currentAgendaId);
+const opsOf=id=>db.opinions.filter(o=>o.agendaId===id);
+const fmtDate=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const fmtTime=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+let clockOffset=0; const now=()=>Date.now()+clockOffset;
+const fmtLeft=end=>{const s=Math.max(0,Math.ceil((end-now())/1000));return `${pad(Math.floor(s/60))}:${pad(s%60)}`};
+const circled=i=>'①②③④⑤⑥⑦⑧⑨⑩'[i]||(i+1)+'.';
+// 서버 모드: 휴대폰을 껐다 켜도 로그인 유지 (localStorage) / 시험 모드: 탭마다 따로 (sessionStorage)
+const store=()=>REMOTE?localStorage:sessionStorage;
+function getLS(k){try{return store().getItem(k)}catch(e){return (window.__ls||{})[k]||null}}
+function setLS(k,v){try{v!=null?store().setItem(k,v):store().removeItem(k)}catch(e){window.__ls=window.__ls||{};window.__ls[k]=v}}
+function getMe(){return getLS(ME_KEY)}
+function setMe(v){setLS(ME_KEY,v); if(!v){setLS('unlock_pin',null);setLS('unlock_tpw',null);}}
+const TEACHER_CHAR={skin:'#F7CFA8',hair:'bob',hairColor:'#5A3E2B',face:'happy',top:'tee',topColor:'#8E5BC4',bottom:'pants',bottomColor:'#5A3E2B',outfit:'none',shoes:'loafers',hat:'crown',eye:'none',acc:'cape'};
+// 왕좌에 앉은 왕 선생님 (왕관, 망토, 흰 털 깃, 왕봉)
+function drawKingTeacher(){
+  const O='#5A3E2B', sw=`stroke="${O}" stroke-width="2" stroke-linejoin="round"`, G='#E8B04A', V='#4A62B0';
+  let body=drawChar(TEACHER_CHAR).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+  body+=`<path d="M50 53.5 Q44 49.5 38.5 53 Q35.5 56 32.5 53 Q34.5 59.5 42.5 58 Q47.5 57 50 55 Q52.5 57 57.5 58 Q65.5 59.5 67.5 53 Q64.5 56 61.5 53 Q56 49.5 50 53.5 Z" fill="${O}"/>`;   // 콧수염
+  body+=`<rect x="32" y="92" width="36" height="5" rx="2" fill="${G}" stroke="${O}" stroke-width="1.2"/><circle cx="50" cy="94.5" r="2.4" fill="#E86A5A"/>`
+       +`<path d="M32 67 Q50 81 68 67 L69 75 Q50 89 31 75 Z" fill="#fff" stroke="${O}" stroke-width="1.6"/>`
+       +[38,45,55,62,50].map((x,i)=>`<path d="M${x} ${i<4?75:79} l-1 2.6 h2 z" fill="${O}"/>`).join('');
+  return `<svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
+    <path d="M30 150 L30 40 Q30 6 80 6 Q130 6 130 40 L130 150 Z" fill="${V}" ${sw}/>
+    <path d="M40 140 L40 44 Q40 18 80 18 Q120 18 120 44 L120 140 Z" fill="#5C76C4" stroke="${G}" stroke-width="3"/>
+    <path d="M30 40 Q30 6 80 6 Q130 6 130 40" fill="none" stroke="${G}" stroke-width="6"/>
+    <circle cx="80" cy="5" r="6" fill="${G}" ${sw}/><circle cx="30" cy="40" r="5" fill="${G}" ${sw}/><circle cx="130" cy="40" r="5" fill="${G}" ${sw}/>
+    <svg x="30" y="20" width="100" height="140" viewBox="0 0 100 140" overflow="visible">${body}</svg>
+    <rect x="22" y="120" width="116" height="14" rx="6" fill="#C8323C" ${sw}/><path d="M30 127 H130" stroke="${G}" stroke-width="2" stroke-dasharray="4 4"/>
+    <rect x="26" y="133" width="10" height="34" rx="3" fill="${G}" ${sw}/><rect x="124" y="133" width="10" height="34" rx="3" fill="${G}" ${sw}/>
+    <rect x="16" y="98" width="26" height="12" rx="6" fill="${G}" ${sw}/><rect x="118" y="98" width="26" height="12" rx="6" fill="${G}" ${sw}/>
+    <rect x="20" y="108" width="8" height="14" fill="${G}" ${sw}/><rect x="132" y="108" width="8" height="14" fill="${G}" ${sw}/>
+    <rect x="14" y="166" width="132" height="10" rx="4" fill="#B07A4A" ${sw}/>
+    <path d="M58 64 L54 132" stroke="${G}" stroke-width="4.5" stroke-linecap="round"/><path d="M58 64 L54 132" stroke="${O}" stroke-width="1" opacity=".4"/>
+    <circle cx="58.5" cy="58" r="7.5" fill="${G}" ${sw}/><path d="M58.5 51.5 L60.5 56 L65 56.4 L61.6 59.4 L62.6 64 L58.5 61.6 L54.4 64 L55.4 59.4 L52 56.4 L56.5 56 Z" fill="#E86A5A"/>
+    <circle cx="56" cy="111" r="5" fill="#F7CFA8" ${sw}/>
+  </svg>`;
+}
+let lastTalk='';
+function teacherTalk(a){
+  if(!a) return {cls:'',html:'오늘의 안건을 준비하고 있어요! 😊'};
+  if(a.stage==='의견받기') return {cls:'',html:'💬 의견 받는 중!<br>편하게 적어 보세요'};
+  if(a.stage==='투표중') return {cls:'vote',html:`🗳 투표 시작!<br>⏱ <span class="countdown" data-end="${a.voteEndAt}">${fmtLeft(a.voteEndAt)}</span> 남았어요`};
+  const t=tally(a.id);
+  return {cls:'done',html:t.rows.length?`🎉 투표 끝!<br>${t.winner==='tie'?'동점이 나왔어요':'결과를 확인해요'}`:'🎉 오늘 회의 끝!<br>모두 수고했어요'};
+}
+function seatPos(no){const c=(no-1)%5,r=Math.floor((no-1)/5);return {x:14+c*18,y:57.5+r*9.4}}
+function posOf(s){return s.x!=null?{x:s.x,y:s.y}:seatPos(s.no)}
+function randomLocked(s){const l=SPECIAL_IDS.filter(id=>!s.unlocked.includes(id));return l.length?l[Math.floor(Math.random()*l.length)]:null}
+const itemNames=ids=>ids.filter(id=>SPECIAL[id]).map(id=>SPECIAL[id][1]).join(', ');
+const MAX_ADOPT=5;
+// 투표 마감: 가장 많이 뽑힌 의견(동점이면 모두)을 낸 학생에게 특별 아이템 1개 더
+function finishVote(a){
+  a.stage='끝';
+  if(a.winnerAwarded) return;
+  a.winnerAwarded=true;
+  const t=tally(a.id), top=t.rows.length&&t.rows[0].n>0?t.rows.filter(r=>r.n===t.rows[0].n):[];
+  a.winners=[...new Set(top.map(r=>r.o.no))];
+  a.winners.forEach(no=>{const st=student(no),r=st&&randomLocked(st);if(r)st.unlocked.push(r);});
+}
+function isLocked(key,id,s){return SPECIAL[id]&&SPECIAL[id][0]===key&&!(s&&s.unlocked.includes(id))}
+function tally(agId){
+  const ad=opsOf(agId).filter(o=>o.adopted);
+  const vs=db.votes.filter(v=>v.agendaId===agId);
+  const rows=ad.map(o=>({o,n:vs.filter(v=>v.opinionId===o.id).length})).sort((a,b)=>b.n-a.n);
+  let winner=null; if(rows.length&&rows[0].n>0){winner=(rows[1]&&rows[1].n===rows[0].n)?'tie':rows[0].o;}
+  return {rows,total:vs.length,winner};
+}
+function toast(msg){const box=document.getElementById('toast');while(box.children.length>=2)box.firstChild.remove();const t=document.createElement('div');t.className='toast';t.textContent=msg;box.appendChild(t);setTimeout(()=>t.remove(),2400)}
+function openModal(html){document.getElementById('modal-root').innerHTML=`<div class="overlay" data-act="bg"><div class="sheet">${html}</div></div>`}
+function closeModal(){document.getElementById('modal-root').innerHTML=''}
+function copyText(txt){
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('📋 복사했어요')}catch(e){toast('복사하지 못했어요')}ta.remove()};
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(txt).then(()=>toast('📋 복사했어요'),fb); else fb();
+}
+
+/* ---------- 자료 바꾸기 ---------- */
+const Act={
+  postOpinion(no,text){
+    const a=cur(); if(!a||a.stage!=='의견받기') return toast('지금은 의견을 받지 않아요');
+    text=text.trim().slice(0,100); if(!text) return toast('의견을 적어 주세요');
+    db.opinions.push({id:'O'+String(db.nextOpinion++).padStart(3,'0'),agendaId:a.id,no:+no,text,adopted:false,at:Date.now()});
+    Api.save(); toast('💬 의견을 올렸어요!');   // 의견만 내서는 아이템이 열리지 않아요
+  },
+  toggleAdopt(id){const o=db.opinions.find(o=>o.id===id);const a=cur();if(!o||!a||a.stage!=='의견받기'||o.agendaId!==a.id)return;
+    if(!o.adopted&&opsOf(a.id).filter(x=>x.adopted).length>=MAX_ADOPT)return toast(`채택은 ${MAX_ADOPT}개까지 할 수 있어요`);
+    o.adopted=!o.adopted;
+    if(o.adopted){a.bonusTo=a.bonusTo||[];const s=student(o.no);   // 채택되면 특별 아이템 1개 (안건마다 학생당 1번)
+      if(!a.bonusTo.includes(o.no)){const r=randomLocked(s);a.bonusTo.push(o.no);if(r){s.unlocked.push(r);toast(`🎁 ${s.name}에게 채택 선물: ${SPECIAL[r][1]}`);}}}
+    Api.save();},
+  startVote(sec){const a=cur();const n=opsOf(a.id).filter(o=>o.adopted).length;if(n<2)return toast('채택한 의견이 2개 이상 있어야 해요');
+    db.votes=db.votes.filter(v=>v.agendaId!==a.id);a.stage='투표중';a.voteSeconds=sec;a.voteEndAt=Date.now()+sec*1000;Api.save();toast('🗳 투표를 시작했어요');},
+  closeVote(){const a=cur();if(a&&a.stage==='투표중'){a.voteEndAt=Math.min(a.voteEndAt,Date.now());finishVote(a);Api.save();}},
+  extend(){const a=cur();if(a&&a.stage==='투표중'){a.voteEndAt+=30000;Api.save();toast('⏱ 30초 늘렸어요');}},
+  vote(no,opId){const a=cur();if(!a||a.stage!=='투표중'||now()>=a.voteEndAt)return toast('지금은 투표 시간이 아니에요');
+    const had=db.votes.some(v=>v.agendaId===a.id&&v.no===+no);
+    db.votes=db.votes.filter(v=>!(v.agendaId===a.id&&v.no===+no));db.votes.push({agendaId:a.id,no:+no,opinionId:opId,at:Date.now()});Api.save();toast(had?'🔁 투표를 바꿨어요':'✔ 투표했어요!');},
+  saveChar(no,c){const s=student(no);for(const k in c){if(isLocked(k,c[k],s))return toast('🔒 잠긴 아이템이 있어요');}s.char={...c};Api.save();toast('✨ 저장했어요!');},
+  move(no,x,y){const s=student(no);s.x=Math.round(x*10)/10;s.y=Math.round(y*10)/10;Api.save();},
+  newAgenda(title,content){
+    const a=cur(); if(a&&a.stage==='투표중'){a.voteEndAt=Date.now();finishVote(a);} else if(a&&a.stage!=='끝'){a.stage='끝';a.winnerAwarded=true;a.voteEndAt=Date.now();}
+    const id='A'+String(db.nextAgenda++).padStart(3,'0');
+    db.agendas.push({id,title,content,stage:'의견받기',voteSeconds:60,voteEndAt:0,bonusTo:[],createdAt:Date.now()});
+    db.settings.currentAgendaId=id; db.students.forEach(s=>{s.x=null;s.y=null}); Api.save(); toast('📌 새 안건을 올렸어요');
+  },
+};
+
+/* ---------- 서버와 주고받기 (API_URL이 있을 때) ---------- */
+let busyN=0;
+function showBusy(d){busyN+=d;let el=document.getElementById('busy');if(!el){el=document.createElement('div');el.id='busy';el.textContent='⏳ 보내는 중…';document.body.appendChild(el);}el.style.display=busyN>0?'block':'none';}
+function authInfo(){if(me==='teacher')return {tpw:getLS('unlock_tpw')};if(me)return {no:+me,pin:getLS('unlock_pin')};return {};}
+const Remote={
+  async call(a,p={},opts={}){
+    if(!opts.quiet)showBusy(1);
+    try{
+      const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a,p,ver:opts.fresh?null:(db&&db.ver),auth:opts.auth||authInfo()})});
+      const j=await r.json(); if(j.now)clockOffset=j.now-Date.now(); netWarned=false; return j;
+    }catch(e){return {ok:false,net:true,msg:'인터넷 연결을 확인해 주세요 📶'};}
+    finally{if(!opts.quiet)showBusy(-1);}
+  }
+};
+let netWarned=false;
+// 새 자료를 받아서 화면에 반영 (알림도 띄움)
+function applyState(nd){
+  if(!nd)return;
+  const first=!db, a0=first?null:cur(), before=a0?a0.stage:null, beforeId=first?null:db.settings.currentAgendaId;
+  const myBefore=!first&&me&&me!=='teacher'&&student(me)?[...student(me).unlocked]:null;
+  db=nd; const a=cur();
+  if(me&&me!=='teacher'&&!student(me)){me=null;setMe(null);view='login';}
+  if(!first&&a&&me&&me!=='teacher'){
+    if(beforeId!==a.id) toast('📌 새 안건이 올라왔어요!');
+    else if(before!==a.stage&&a.stage==='투표중') toast('🗳 투표가 시작됐어요!');
+    else if(before!==a.stage&&a.stage==='끝') toast('🎉 투표가 끝났어요!');
+  }
+  if(myBefore&&student(me)){const n=student(me).unlocked.filter(id=>!myBefore.includes(id));if(n.length)setTimeout(()=>toast(`${a&&a.stage==='끝'&&(a.winners||[]).includes(+me)?'🏆 내 의견이 뽑혔어요!':'⭐ 내 의견이 채택됐어요!'} ${itemNames(n)} 해금!`),300);}
+  if(view==='vote'&&a&&a.stage==='끝'){resultAg=a.id;view='result';}
+  if(view==='dress'&&draft&&me&&student(me)){/* 꾸미는 중이면 고르던 것을 유지 */}
+  render();
+}
+// 바꾸기: 서버 모드면 서버에, 시험 모드면 이 기기에
+async function act(name,p,local){
+  if(!REMOTE){local();render();return true;}
+  const r=await Remote.call(name,p);
+  [].concat(r.msg||[]).forEach(m=>toast(m));
+  if(r.authFail){me=null;setMe(null);view='login';}
+  if(r.state)applyState(r.state); else render();
+  return !!r.ok;
+}
+let pollBusy=false;
+async function poll(){
+  if(!REMOTE||pollBusy)return; pollBusy=true;
+  const r=await Remote.call('state',{}, {quiet:true});
+  pollBusy=false;
+  if(r.ok&&r.state)applyState(r.state);
+  else if(r.net&&!netWarned){netWarned=true;toast(r.msg);const m=document.getElementById('loadMsg');if(m)m.textContent='인터넷 연결을 확인해 주세요 📶 (저절로 다시 시도해요)';}
+}
+
+/* ---------- 화면 상태 ---------- */
+let me=getMe();
+let view=me?(me==='teacher'?'teacher':'room'):'login';
+let draft=null, dressTab='hair', voteSel=null, resultAg=null;
+if(db&&me&&me!=='teacher'&&!student(me)){me=null;setMe(null);view='login';}
+
+function go(v){view=v;window.scrollTo(0,0);render();}
+let resetItemsScroll=true;
+function render(){
+  if(!db){document.getElementById('app').innerHTML=`<div class="login"><div class="icon">${ICON_SVG}</div><h2>우리반 Unlock!</h2><p class="muted" id="loadMsg">교실 문을 여는 중… 🔑</p></div>`;return;}
+  renderTestBar();
+  const keep={}; ['dTabs','dItems'].forEach(id=>{const el=document.getElementById(id);if(el)keep[id]=el.scrollLeft;});
+  const fn={login:vLogin,room:vRoom,dress:vDress,vote:vVote,result:vResult,teacher:vTeacher,minutes:vMinutes}[view]||vLogin;
+  document.getElementById('app').innerHTML=fn();
+  if(view==='dress'){
+    const tabs=document.getElementById('dTabs'), items=document.getElementById('dItems');
+    if(keep.dTabs!=null) tabs.scrollLeft=keep.dTabs;
+    if(resetItemsScroll||keep.dItems==null){const sel=items.querySelector('.sel');items.scrollLeft=sel?Math.max(0,sel.offsetLeft-items.clientWidth/2+sel.offsetWidth/2):0;}
+    else items.scrollLeft=keep.dItems;
+    resetItemsScroll=false;
+  }
+  updHs();
+}
+// 가로 스크롤: ◀ ▶ 단추 보이기/숨기기
+function updHs(){document.querySelectorAll('.hs').forEach(h=>{const el=h.querySelector('.tabs,.items');if(!el)return;
+  h.querySelector('.l').style.visibility=el.scrollLeft>2?'visible':'hidden';
+  h.querySelector('.r').style.visibility=el.scrollLeft+el.clientWidth<el.scrollWidth-2?'visible':'hidden';});}
+function renderTestBar(){
+  const tb=document.getElementById('testbar'); if(!TEST_MODE){tb.style.display='none';return;}
+  tb.innerHTML=`🧪 시험 모드 · 누구로 볼까요? <select id="switchUser"><option value="">(나가기)</option><option value="teacher" ${me==='teacher'?'selected':''}>👩‍🏫 선생님</option>${db.students.map(s=>`<option value="${s.no}" ${String(me)===String(s.no)?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`;
+}
+function topbar(extra=''){
+  const s=me&&me!=='teacher'?student(me):null;
+  return `<div class="topbar"><div class="logo">🔓 우리반 Unlock!</div><div class="row" style="flex:none;gap:6px">${extra}${s?`<div class="me-chip"><div class="mini">${drawChar(s.char)}</div>${esc(s.name)}</div>`:me==='teacher'?'<div class="me-chip" style="padding-left:10px">👩‍🏫 선생님</div>':''}</div></div>`;
+}
+function stageChip(a){
+  if(!a) return '<span class="chip gray">안건 준비 중</span>';
+  if(a.stage==='의견받기') return '💬 의견 받는 중';
+  if(a.stage==='투표중') return `🗳 투표 중 · ⏱ <span class="countdown" data-end="${a.voteEndAt}">${fmtLeft(a.voteEndAt)}</span>`;
+  return '🎉 결정 완료';
+}
+
+/* ---------- ① 입장 ---------- */
+function vLogin(){
+  const sample=[1,6,11,16].map(n=>drawChar(student(n).char)).join('');
+  return `<div class="login">
+    <div class="icon">${ICON_SVG}</div>
+    <h2 style="font-size:22px">캐릭캐릭체인지<br>우리반 Unlock!</h2>
+    <div class="chars">${sample}</div>
+    <div class="card" style="margin:0;text-align:left">
+      <label class="muted">내 번호</label>
+      <select id="lgNo">${db.students.map(s=>`<option value="${s.no}">${pad(s.no)}번 ${esc(s.name)}</option>`).join('')}</select>
+      <div style="height:10px"></div>
+      <label class="muted">비밀번호 4자리</label>
+      <input id="lgPin" type="password" inputmode="numeric" maxlength="4" placeholder="• • • •">
+      <div style="height:14px"></div>
+      <button class="btn wide" data-act="login">교실 입장!</button>
+    </div>
+    <p><button class="btn sec small" data-act="teacherLogin">👩‍🏫 선생님 입장</button></p>
+    ${TEST_MODE?'<p class="muted">🧪 시험용: 학생 비밀번호는 모두 0000, 선생님 비밀번호는 1234</p>':''}
+  </div>`;
+}
+
+/* ---------- ③ 교실 ---------- */
+function vRoom(){
+  const a=cur(), isT=me==='teacher', my=isT?null:student(me);
+  const ops=a?opsOf(a.id):[];
+  const latest={}, adoptedBy={};
+  ops.forEach(o=>{if(!latest[o.no]||latest[o.no].at<o.at)latest[o.no]=o; if(o.adopted)adoptedBy[o.no]=o;});
+  const show=new Set(Object.values(latest).sort((x,y)=>y.at-x.at).slice(0,5).map(o=>o.no));
+  if(my&&latest[my.no])show.add(my.no); Object.keys(adoptedBy).forEach(n=>show.add(+n));
+  const chars=db.students.map(s=>{
+    const p=posOf(s), mine=my&&s.no===my.no, op=adoptedBy[s.no]||latest[s.no];
+    const bub=op&&show.has(s.no)?`<div class="bubble ${op.adopted?'adopted':''}">${op.adopted?'⭐ ':''}${esc(op.text)}</div>`:'';
+    const badge=op&&!show.has(s.no)?'<span class="badge">💬</span>':'';
+    return `<div class="char ${mine?'me':''}" data-act="who" data-no="${s.no}" style="left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y)+(mine?100:0)}">${bub}${badge}${drawChar(s.char)}</div><div class="lbl ${mine?'me':''}" style="left:${p.x}%;top:${p.y}%">${mine?'나':pad(s.no)}</div>`;
+  }).join('');
+  let boardInner=`<div class="b-stage">${stageChip(a)}</div>`;
+  if(a){
+    boardInner+=`<div class="b-title">📌 ${esc(a.title)}</div>`;
+    if(a.stage==='끝'){const t=tally(a.id);boardInner+=`<div class="b-content">${t.winner==='tie'?'동점이 나왔어요!':t.winner?'결정: '+esc(t.winner.text):'투표 없이 끝났어요'}</div>`;}
+    else boardInner+=`<div class="b-content">${esc(a.content)}</div>`;
+  } else boardInner+='<div class="b-title">선생님이 안건을 준비하고 있어요</div>';
+  const posted=a?new Set(ops.map(o=>o.no)).size:0;
+  let info=`<span>💬 의견 낸 친구 ${posted}/${db.students.length}명</span>`;
+  if(my&&a){
+    const did=!!latest[my.no];
+    info+=did?`<span class="chip mint">✅ 의견 냈어요</span>`:(a.stage==='의견받기'?`<span class="chip yel">💡 의견이 채택되면 🔓 새 아이템!</span>`:'');
+  }
+  let bar='';
+  if(isT){bar=`<button class="btn" data-act="go" data-v="teacher">👩‍🏫 선생님 화면</button><button class="btn sec" data-act="opList">📋 의견 목록</button>`;}
+  else if(a&&a.stage==='투표중') bar=`<button class="btn sec" data-act="dress">🎨</button><button class="btn mint" style="flex:3" data-act="go" data-v="vote">🗳 투표하러 가기</button>`;
+  else if(a&&a.stage==='끝') bar=`<button class="btn sec" data-act="dress">🎨 꾸미기</button><button class="btn" data-act="result" data-id="${a.id}">🎉 결과 보기</button><button class="btn sec" data-act="opList">📋</button>`;
+  else bar=`<button class="btn sec" data-act="dress">🎨 꾸미기</button><button class="btn" data-act="opWrite" ${a?'':'disabled'}>💬 의견 쓰기</button><button class="btn sec" data-act="opList" ${a?'':'disabled'}>📋</button>`;
+  return `${topbar(`<button class="btn sec small" data-act="go" data-v="minutes">📖</button><button class="btn sec small" data-act="logout">나가기</button>`)}
+    <div class="room" data-act="roomTap">
+      <div class="wall"></div><div class="floor"></div>
+      <div class="board">${boardInner}</div>
+      <div class="throne">${drawKingTeacher()}</div>
+      ${(()=>{const tk=teacherTalk(a),key=(a?a.id+a.stage:'none');const pop=key!==lastTalk;lastTalk=key;return `<div class="tbubble ${tk.cls} ${pop?'pop':''}">${tk.html}</div>`;})()}
+      <div class="deco" style="left:1.5%;top:26%">🪴</div><div class="deco" style="right:2%;top:26%">🕰️</div>
+      ${chars}
+    </div>
+    <div class="roominfo">${info}</div>
+    ${my?'<p class="muted" style="text-align:center;margin:0">바닥을 누르면 내 캐릭터가 걸어가요 · 친구를 누르면 의견을 볼 수 있어요</p>':''}
+    <div class="bottombar">${bar}</div>`;
+}
+
+/* ---------- ② 꾸미기 ---------- */
+function vDress(){
+  const s=student(me); if(!draft)draft={...s.char};
+  const part=PARTS.find(p=>p.key===dressTab);
+  let grid='';
+  if(part.colors) grid=part.colors.map(col=>`<div class="opt ${draft[part.key]===col?'sel':''}" data-act="pick" data-k="${part.key}" data-v="${col}"><div class="swatch" style="background:${col}"></div></div>`).join('');
+  else grid=part.items.map(([id,name])=>{
+    const lk=isLocked(part.key,id,s), c={...draft,[part.key]:id}; if(COVER_KEYS.includes(part.key)||(part.key==='hair'&&draft.outfit==='pig'))c.outfit='none';
+    return `<div class="opt ${draft[part.key]===id?'sel':''} ${lk?'locked':''}" data-act="pick" data-k="${part.key}" data-v="${id}">${SPECIAL[id]?'<span class="sp">✨</span>':''}${lk?'<span class="lock">🔒</span>':''}${drawChar(c)}${esc(name)}</div>`;
+  }).join('');
+  const got=SPECIAL_IDS.filter(id=>s.unlocked.includes(id)).length;
+  const changed=JSON.stringify(draft)!==JSON.stringify(s.char);
+  return `${topbar(`<button class="btn sec small" data-act="dressBack">← 교실로</button>`)}
+    <div class="preview">${drawChar(draft)}</div>
+    <p style="text-align:center;margin:4px 0 8px;font-weight:800">${esc(s.name)} <span class="chip yel">🔓 특별 아이템 ${got}/${SPECIAL_IDS.length}</span></p>
+    <div class="hs"><button class="hs-btn l" data-act="hs" data-d="-1">◀</button><div class="tabs" id="dTabs">${PARTS.map(p=>`<button class="tab ${p.key===dressTab?'on':''}" data-act="dtab" data-k="${p.key}">${p.name}</button>`).join('')}</div><button class="hs-btn r" data-act="hs" data-d="1">▶</button></div>
+    ${draft.outfit&&draft.outfit!=='none'&&COVER_KEYS.includes(dressTab)?'<p class="muted" style="text-align:center;margin:0 0 6px">👗 원피스·의상을 입고 있어서 윗옷·아래옷이 가려져요. ‘원피스·의상’에서 ‘안 입기’를 고르면 보여요.</p>':''}
+    ${draft.hair&&draft.outfit==='pig'&&dressTab==='hair'?'<p class="muted" style="text-align:center;margin:0 0 6px">🐷 돼지 인형탈을 쓰면 머리가 가려져요.</p>':''}
+    <div class="hs"><button class="hs-btn l" data-act="hs" data-d="-1">◀</button><div class="items" id="dItems">${grid}</div><button class="hs-btn r" data-act="hs" data-d="1">▶</button></div>
+    <p class="muted" style="text-align:center;padding:0 16px">◀ ▶ 를 누르거나 옆으로 밀어서 더 볼 수 있어요.<br>✨ 특별 아이템은 내 의견이 채택되면 1개, 투표에서 뽑히면 1개 더 열려요!</p>
+    <div class="bottombar"><button class="btn sec" data-act="dRandom">🎲 랜덤</button><button class="btn sec" data-act="dUndo" ${changed?'':'disabled'}>↩ 되돌리기</button><button class="btn" data-act="dSave" ${changed?'':'disabled'}>💾 저장하기</button></div>`;
+}
+
+/* ---------- ⑤ 투표 ---------- */
+function vVote(){
+  const a=cur(); const back=`<button class="btn sec small" data-act="go" data-v="room">← 교실로</button>`;
+  if(!a||a.stage!=='투표중') return `${topbar(back)}<div class="empty">${a&&a.stage==='끝'?'투표가 끝났어요.<br><br><button class="btn" data-act="result" data-id="'+a.id+'">🎉 결과 보기</button>':'아직 투표가 시작되지 않았어요.'}</div>`;
+  const ad=opsOf(a.id).filter(o=>o.adopted);
+  const myVote=db.votes.find(v=>v.agendaId===a.id&&v.no===+me);
+  const sel=voteSel||(myVote&&myVote.opinionId);
+  const cnt=db.votes.filter(v=>v.agendaId===a.id).length;
+  return `${topbar(back)}
+    <div class="card" style="text-align:center"><div class="muted">📌 ${esc(a.title)}</div><div class="big-count">⏱ <span class="countdown" data-end="${a.voteEndAt}">${fmtLeft(a.voteEndAt)}</span></div><div class="muted">투표한 친구 ${cnt}/${db.students.length}명 · 결과는 마감 뒤에 공개돼요</div></div>
+    ${ad.map((o,i)=>`<div class="vcard ${sel===o.id?'sel':''}" data-act="vsel" data-id="${o.id}"><div class="num">${i+1}</div><div class="txt">${esc(o.text)}<div class="muted">${esc(nm(o.no))}의 의견</div></div>${sel===o.id?'✔':''}</div>`).join('')}
+    ${myVote?'<p class="muted" style="text-align:center">✔ 투표했어요! 마감 전까지는 바꿀 수 있어요.</p>':''}
+    <div class="bottombar"><button class="btn mint" data-act="doVote" ${sel&&(!myVote||myVote.opinionId!==sel)?'':'disabled'}>${myVote?'🔁 이걸로 바꾸기':'🗳 투표하기 (1표)'}</button></div>`;
+}
+
+/* ---------- ⑥ 결과 ---------- */
+function barsHtml(agId){
+  const t=tally(agId); const max=Math.max(1,...t.rows.map(r=>r.n));
+  return t.rows.map((r,i)=>`<div class="bar ${t.winner&&t.winner!=='tie'&&r.o.id===t.winner.id?'win':''}"><div class="lab"><span>${t.winner&&t.winner!=='tie'&&r.o.id===t.winner.id?'🏆 ':''}${esc(r.o.text)}</span><span>${r.n}표</span></div><div class="track"><div class="fill" style="width:${r.n/max*100}%"></div></div></div>`).join('')+`<p class="muted">투표한 사람 ${t.total}/${db.students.length}명</p>`;
+}
+function vResult(){
+  const a=db.agendas.find(x=>x.id===resultAg)||cur();
+  const back=`<button class="btn sec small" data-act="go" data-v="${me==='teacher'?'teacher':'room'}">← 돌아가기</button>`;
+  if(!a) return topbar(back)+'<div class="empty">결과가 없어요</div>';
+  if(a.stage!=='끝') return `${topbar(back)}<div class="empty">아직 투표가 끝나지 않았어요.<br>마감되면 결과가 나와요!</div>`;
+  const t=tally(a.id);
+  const my=me&&me!=='teacher'?student(me):null;
+  return `${topbar(back)}
+    <div class="card" style="text-align:center"><div style="font-size:40px">🎉</div><h2>${t.winner==='tie'?'동점이 나왔어요!':t.winner?'결정됐어요!':'투표 없이 끝났어요'}</h2>
+    ${t.winner&&t.winner!=='tie'?`<div style="font-size:18px;font-weight:900">“${esc(t.winner.text)}”</div>`:''}
+    <div class="muted" style="margin-top:6px">📌 ${esc(a.title)} · ${fmtDate(a.createdAt)}</div></div>
+    <div class="card">${barsHtml(a.id)}</div>
+    ${my&&(a.winners||[]).includes(my.no)?`<div class="card" style="text-align:center">🏆 내 의견이 투표에서 뽑혀서 특별 아이템을 하나 더 받았어요! <button class="btn small" data-act="dress">입어 보기</button></div>`
+      :my&&opsOf(a.id).some(o=>o.no===my.no&&o.adopted)?`<div class="card" style="text-align:center">⭐ 내 의견이 채택돼서 특별 아이템을 받았어요! <button class="btn small" data-act="dress">입어 보기</button></div>`:''}`;
+}
+
+/* ---------- ⑦ 선생님 ---------- */
+function vTeacher(){
+  const a=cur();
+  let body='';
+  if(!a) body='<div class="card empty">안건이 없어요. 새 안건을 만들어 주세요.</div>';
+  else{
+    const ops=opsOf(a.id), posted=new Set(ops.map(o=>o.no));
+    const not=db.students.filter(s=>!posted.has(s.no));
+    const nAd=ops.filter(o=>o.adopted).length;
+    const st=['의견받기','투표중','끝'], idx=st.indexOf(a.stage);
+    body+=`<div class="card"><div class="muted">현재 안건 · ${fmtDate(a.createdAt)}</div><h2>📌 ${esc(a.title)}</h2><div>${esc(a.content)}</div>
+      <div class="stepper">${['① 의견 받기','② 투표','③ 끝'].map((t,i)=>`<div class="${i===idx?'on':i<idx?'done':''}">${t}</div>`).join('')}</div></div>`;
+    if(a.stage==='의견받기'){
+      body+=`<div class="card"><h3 style="margin-top:0">들어온 의견 ${ops.length}개 <span class="chip yel">⭐ 채택 ${nAd}/${MAX_ADOPT}</span></h3>
+        <p class="muted" style="margin:0">채택하면 그 학생에게 특별 아이템 1개가 무작위로 열려요. 투표에서 뽑히면 1개 더 열려요.</p>
+        <div class="oplist">${ops.length?ops.slice().sort((x,y)=>y.at-x.at).map(o=>`<div class="op ${o.adopted?'adopted':''}"><div class="t">${esc(o.text)}<div class="who">${esc(nm(o.no))} · ${fmtTime(o.at)}</div></div><button class="btn small ${o.adopted?'':'sec'}" data-act="adopt" data-id="${o.id}" ${!o.adopted&&nAd>=MAX_ADOPT?'disabled':''}>${o.adopted?'★ 채택됨':'☆ 채택'}</button></div>`).join(''):'<div class="muted">아직 의견이 없어요</div>'}</div>
+        <h3>의견 안 낸 학생 ${not.length}명</h3><div class="muted">${not.map(s=>esc(s.name)).join(', ')||'모두 의견을 냈어요 🎉'}</div>
+        <h3>투표 시간</h3><select id="voteSec">${[30,60,90,120,180].map(x=>`<option value="${x}" ${x===(a.voteSeconds||60)?'selected':''}>${x<60?x+'초':(x/60)+'분'+(x%60?' '+(x%60)+'초':'')}</option>`).join('')}</select>
+        <div style="height:10px"></div><button class="btn mint wide" data-act="startVote" ${nAd>=2?'':'disabled'}>🗳 채택한 ${nAd}개로 투표 시작</button>
+        ${nAd<2?'<p class="muted">의견을 2개 이상 채택하면 투표를 시작할 수 있어요.</p>':''}</div>`;
+    } else if(a.stage==='투표중'){
+      const cnt=db.votes.filter(v=>v.agendaId===a.id).length;
+      body+=`<div class="card" style="text-align:center"><div class="big-count">⏱ <span class="countdown" data-end="${a.voteEndAt}">${fmtLeft(a.voteEndAt)}</span></div><div class="muted">투표한 학생 ${cnt}/${db.students.length}명 (학생 화면에는 마감 뒤에 공개)</div>
+        <div class="row" style="margin-top:10px"><button class="btn sec" data-act="extend">+30초</button><button class="btn red" data-act="closeVote">지금 마감</button></div></div>
+        <div class="card"><h3 style="margin-top:0">지금까지 (선생님만 보여요)</h3>${barsHtml(a.id)}</div>`;
+    } else {
+      body+=`<div class="card"><h3 style="margin-top:0">🎉 투표 결과</h3>${barsHtml(a.id)}</div>`;
+    }
+  }
+  return `${topbar(`<button class="btn sec small" data-act="logout">나가기</button>`)}
+    <div class="row" style="padding:0 12px"><button class="btn" data-act="newAgenda">+ 새 안건</button><button class="btn sec" data-act="go" data-v="room">🏫 교실 보기</button><button class="btn sec" data-act="go" data-v="minutes">📖 회의록</button></div>
+    ${body}
+    <div class="card"><h3 style="margin-top:0">관리</h3><div class="row"><button class="btn sec small" data-act="students">👥 학생 명단</button><button class="btn sec small" data-act="settings">⚙️ 설정</button>${REMOTE?'':'<button class="btn sec small" data-act="resetAsk">🔄 가상 자료로</button>'}</div></div>`;
+}
+
+/* ---------- ⑧ 회의록 ---------- */
+function minutesText(a){
+  const ops=opsOf(a.id), t=tally(a.id), ppl=new Set(ops.map(o=>o.no)).size;
+  let s=`[${fmtDate(a.createdAt)}] ${a.title}\n내용: ${a.content||'-'}\n의견 ${ops.length}개 (의견 낸 학생 ${ppl}/${db.students.length}명)\n`;
+  ops.forEach(o=>s+=`  - ${o.text} (${nm(o.no)})${o.adopted?' ⭐채택':''}\n`);
+  if(a.stage==='끝'&&t.rows.length){s+=`투표 결과 (투표 ${t.total}명): `+t.rows.map(r=>`${r.o.text} ${r.n}표`).join(', ')+'\n';
+    s+=`결정: ${t.winner==='tie'?'동점':t.winner?t.winner.text:'없음'}\n`;}
+  else if(a.stage!=='끝') s+=`상태: ${a.stage}\n`;
+  return s;
+}
+function vMinutes(){
+  const list=db.agendas.slice().sort((x,y)=>y.createdAt-x.createdAt);
+  const back=`<button class="btn sec small" data-act="go" data-v="${me==='teacher'?'teacher':'room'}">← 돌아가기</button>`;
+  return `${topbar(back)}<h2 style="padding:0 14px">📖 지난 회의록</h2>
+    ${list.map(a=>`<div class="card"><pre class="minutes">${esc(minutesText(a))}</pre>${a.stage==='끝'?`<div style="margin-top:8px"><button class="btn small sec" data-act="result" data-id="${a.id}">결과 그래프 보기</button></div>`:''}</div>`).join('')}
+    <div class="bottombar"><button class="btn" data-act="copyMin">📋 회의록 전체 복사</button></div>`;
+}
+
+/* ---------- 모달들 ---------- */
+function modalWho(no){
+  const s=student(no), a=cur(); const ops=a?opsOf(a.id).filter(o=>o.no===+no):[];
+  openModal(`<button class="btn sec small close" data-act="close">닫기</button><div class="row" style="justify-content:flex-start"><div style="width:70px;flex:none">${drawChar(s.char)}</div><div><h2>${esc(s.name)}</h2><span class="chip yel">🔓 특별 아이템 ${SPECIAL_IDS.filter(i=>s.unlocked.includes(i)).length}/${SPECIAL_IDS.length}</span></div></div>
+    <h3>이번 안건 의견</h3><div class="oplist">${ops.length?ops.map(o=>`<div class="op ${o.adopted?'adopted':''}"><div class="t">${o.adopted?'⭐ ':''}${esc(o.text)}<div class="who">${fmtTime(o.at)}</div></div></div>`).join(''):'<div class="muted">아직 의견이 없어요</div>'}</div>`);
+}
+function modalOpWrite(){
+  const a=cur(); if(!a||a.stage!=='의견받기') return toast('지금은 의견을 받지 않아요');
+  const mine=opsOf(a.id).filter(o=>o.no===+me);
+  openModal(`<button class="btn sec small close" data-act="close">닫기</button><h2>💬 내 의견</h2><div class="muted" style="margin-bottom:8px">📌 ${esc(a.title)}</div>
+    <textarea id="opText" maxlength="100" placeholder="편하게 적어 보세요 (100자까지)"></textarea>
+    <div class="row" style="margin-top:8px"><span class="muted"><span id="opCount">0</span>/100자</span><button class="btn" style="flex:none" data-act="opSend">올리기</button></div>
+    ${mine.length?`<h3>내가 쓴 의견</h3><div class="oplist">${mine.map(o=>`<div class="op ${o.adopted?'adopted':''}"><div class="t">${o.adopted?'⭐ ':''}${esc(o.text)}</div></div>`).join('')}</div>`:''}`);
+  setTimeout(()=>document.getElementById('opText')?.focus(),50);
+}
+function modalOpList(){
+  const a=cur(); if(!a) return;
+  const ops=opsOf(a.id).slice().sort((x,y)=>(y.adopted-x.adopted)||(y.at-x.at));
+  openModal(`<button class="btn sec small close" data-act="close">닫기</button><h2>📋 의견 목록 (${ops.length})</h2><div class="muted">📌 ${esc(a.title)}</div>
+    <div class="oplist">${ops.map(o=>`<div class="op ${o.adopted?'adopted':''}"><div style="width:34px;flex:none">${drawChar(student(o.no).char)}</div><div class="t">${o.adopted?'⭐ ':''}${esc(o.text)}<div class="who">${esc(nm(o.no))} · ${fmtTime(o.at)}</div></div></div>`).join('')||'<div class="muted">아직 의견이 없어요</div>'}</div>`);
+}
+function modalNewAgenda(){
+  const a=cur();
+  openModal(`<button class="btn sec small close" data-act="close">닫기</button><h2>📌 새 안건</h2>
+    <label class="muted">주제</label><input id="agTitle" maxlength="40" placeholder="예: 학급 문고 정리 방법">
+    <div style="height:8px"></div><label class="muted">설명</label><textarea id="agContent" maxlength="200" placeholder="학생들이 볼 설명을 적어 주세요"></textarea>
+    <p class="muted">🎁 의견이 채택된 학생은 특별 아이템 1개, 투표에서 뽑힌 학생은 1개를 더 받아요.</p>
+    ${a&&a.stage!=='끝'?`<p class="muted">⚠️ 지금 안건 “${esc(a.title)}”은(는) 끝난 것으로 정리돼요.</p>`:''}
+    <div style="height:12px"></div><button class="btn wide" data-act="agCreate">올리기</button>`);
+}
+function modalStudents(list){
+  openModal(`<button class="btn sec small close" data-act="close">닫기</button><h2>👥 학생 명단</h2><p class="muted">${REMOTE?'학생을 더하거나 빼려면 구글 시트의 ‘학생’ 탭에서 고친 뒤, 시트 메뉴 [우리반 Unlock] → [앱에 반영하기]를 눌러요.':'지금은 가상 자료예요.'}</p>
+    <table class="st"><tr><th>번호</th><th>이름</th><th>비밀번호</th><th>의견</th></tr>
+    ${list.map(s=>`<tr><td>${pad(s.no)}</td><td><input data-sn="${s.no}" value="${esc(s.name)}" maxlength="10"></td><td><input data-sp="${s.no}" value="${esc(s.pin)}" maxlength="4" inputmode="numeric" style="width:70px"></td><td>${db.opinions.filter(o=>o.no===s.no).length}</td></tr>`).join('')}</table>
+    <div style="height:12px"></div><button class="btn wide" data-act="stSave">저장</button>`);
+}
+function modalSettings(){
+  openModal(`<button class="btn sec small close" data-act="close">닫기</button><h2>⚙️ 설정</h2>
+    <label class="muted">반 이름</label><input id="setClass" value="${esc(db.settings.className)}">
+    <div style="height:8px"></div><label class="muted">선생님 비밀번호 ${REMOTE?'(바꿀 때만 적어요)':''}</label><input id="setPw" value="${REMOTE?'':esc(db.settings.teacherPw)}" placeholder="새 비밀번호">
+    <div style="height:12px"></div><button class="btn wide" data-act="setSave">저장</button>`);
+}
+
+/* ---------- 클릭 처리 ---------- */
+const H={
+  bg(t,e){if(e.target===t)closeModal();},
+  close(){closeModal();},
+  go(t){if(t.dataset.v==='vote')voteSel=null;go(t.dataset.v);},
+  async login(){const no=document.getElementById('lgNo').value,pin=document.getElementById('lgPin').value.trim();const s=student(no);
+    if(REMOTE){const r=await Remote.call('login',{},{auth:{no:+no,pin},fresh:true});if(!r.ok)return toast(r.msg);me=String(no);setMe(me);setLS('unlock_pin',pin);draft=null;applyState(r.state);go('room');return toast(`👋 ${student(me).name}, 어서 와요!`);}
+    if(!s||s.pin!==pin)return toast('비밀번호가 맞지 않아요');me=String(s.no);setMe(me);draft=null;go('room');toast(`👋 ${s.name}, 어서 와요!`);},
+  teacherLogin(){openModal(`<button class="btn sec small close" data-act="close">닫기</button><h2>👩‍🏫 선생님 입장</h2><input id="tPw" type="password" placeholder="선생님 비밀번호"><div style="height:10px"></div><button class="btn wide" data-act="tLogin">입장</button>`);},
+  async tLogin(){const pw=document.getElementById('tPw').value;
+    if(REMOTE){const r=await Remote.call('tLogin',{},{auth:{tpw:pw},fresh:true});if(!r.ok)return toast(r.msg);closeModal();me='teacher';setMe(me);setLS('unlock_tpw',pw);applyState(r.state);return go('teacher');}
+    if(pw!==db.settings.teacherPw)return toast('비밀번호가 맞지 않아요');closeModal();me='teacher';setMe(me);go('teacher');},
+  logout(){me=null;setMe(null);draft=null;go('login');},
+  roomTap(t,e){if(!me||me==='teacher')return;const r=t.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+    if(y<40)return;x=Math.min(94,Math.max(6,x));y=Math.min(97,y+6);
+    if(REMOTE){const s=student(me);s.x=x;s.y=y;render();Remote.call('move',{x,y},{quiet:true}).then(r=>{if(r.state)applyState(r.state);});}
+    else{Act.move(me,x,y);render();}},
+  who(t){modalWho(t.dataset.no);},
+  opWrite(){modalOpWrite();},
+  opSend(){const v=document.getElementById('opText').value;if(!v.trim())return toast('의견을 적어 주세요');closeModal();act('postOpinion',{text:v},()=>Act.postOpinion(me,v));},
+  opList(){modalOpList();},
+  dress(){draft=null;dressTab='hair';resetItemsScroll=true;go('dress');},
+  dressBack(){const s=student(me);if(draft&&JSON.stringify(draft)!==JSON.stringify(s.char)){openModal(`<h2>저장하지 않고 나갈까요?</h2><div class="row"><button class="btn sec" data-act="close">계속 꾸미기</button><button class="btn" data-act="dLeave">그냥 나가기</button></div>`);return;}draft=null;go('room');},
+  dLeave(){closeModal();draft=null;go('room');},
+  dtab(t){dressTab=t.dataset.k;resetItemsScroll=true;render();},
+  hs(t){const el=t.parentElement.querySelector('.tabs,.items');el.scrollBy({left:+t.dataset.d*el.clientWidth*0.8,behavior:'smooth'});},
+  pick(t){const k=t.dataset.k,v=t.dataset.v;if(isLocked(k,v,student(me)))return toast('🔒 내 의견이 채택되면 열려요!');draft[k]=v;render();},
+  dRandom(){const s=student(me);PARTS.forEach(p=>{const opts=p.colors||p.items.map(i=>i[0]).filter(id=>!isLocked(p.key,id,s));draft[p.key]=opts[Math.floor(Math.random()*opts.length)];});render();},
+  dUndo(){draft={...student(me).char};render();},
+  async dSave(){const c={...draft};if(await act('saveChar',{char:c},()=>Act.saveChar(me,c))&&REMOTE){draft={...student(me).char};render();}},
+  vsel(t){voteSel=t.dataset.id;render();},
+  doVote(){const sel=voteSel||'';if(!sel)return;voteSel=null;act('vote',{opId:sel},()=>Act.vote(me,sel));},
+  result(t){resultAg=t.dataset.id;if(view==='dress')draft=null;go('result');},
+  adopt(t){const id=t.dataset.id;act('toggleAdopt',{id},()=>Act.toggleAdopt(id));},
+  startVote(){const sec=+document.getElementById('voteSec').value;act('startVote',{sec},()=>Act.startVote(sec));},
+  extend(){act('extend',{},()=>Act.extend());},
+  closeVote(){act('closeVote',{},()=>{Act.closeVote();toast('투표를 마감했어요. 뽑힌 의견을 낸 학생에게 아이템을 1개 더 줬어요');});},
+  newAgenda(){modalNewAgenda();},
+  agCreate(){const ti=document.getElementById('agTitle').value.trim();if(!ti)return toast('주제를 적어 주세요');const co=document.getElementById('agContent').value.trim();closeModal();act('newAgenda',{title:ti,content:co},()=>Act.newAgenda(ti,co));},
+  async students(){if(!REMOTE)return modalStudents(db.students);const r=await Remote.call('teacherData');if(!r.ok){toast(r.msg);if(r.authFail){me=null;setMe(null);go('login');}return;}modalStudents(r.list);},
+  stSave(){if(REMOTE){const list=[...document.querySelectorAll('[data-sn]')].map(i=>({no:+i.dataset.sn,name:i.value.trim(),pin:document.querySelector(`[data-sp="${i.dataset.sn}"]`).value.trim()}));closeModal();return act('saveStudents',{list},()=>{});}
+    let bad=false;document.querySelectorAll('[data-sn]').forEach(i=>{const s=student(i.dataset.sn);if(i.value.trim())s.name=i.value.trim();});
+    document.querySelectorAll('[data-sp]').forEach(i=>{const v=i.value.trim();if(/^\d{4}$/.test(v))student(i.dataset.sp).pin=v;else bad=true;});
+    Api.save();closeModal();render();toast(bad?'저장했어요 (비밀번호는 숫자 4자리만 바뀌어요)':'저장했어요');},
+  settings(){modalSettings();},
+  async setSave(){const c=document.getElementById('setClass').value.trim(),p=document.getElementById('setPw').value.trim();
+    if(REMOTE){closeModal();if(await act('saveSettings',{className:c,teacherPw:p},()=>{})&&p)setLS('unlock_tpw',p);return;}
+    if(c)db.settings.className=c;if(p)db.settings.teacherPw=p;Api.save();closeModal();toast('저장했어요');},
+  resetAsk(){openModal(`<h2>가상 자료로 되돌릴까요?</h2><p>지금까지 저장된 안건, 의견, 투표, 캐릭터가 모두 처음 상태로 돌아가요.</p><div class="row"><button class="btn sec" data-act="close">취소</button><button class="btn red" data-act="reset">되돌리기</button></div>`);},
+  reset(){db=seed();Api.save();closeModal();draft=null;render();toast('🔄 처음 상태로 돌렸어요');},
+  copyMin(){copyText(db.agendas.slice().sort((x,y)=>x.createdAt-y.createdAt).map(minutesText).join('\n'));},
+};
+let dragged=false, drag=null;
+document.addEventListener('click',e=>{if(dragged){dragged=false;return;}const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const f=H[t.dataset.act];if(f)f(t,e);});
+// 컴퓨터: 마우스 휠과 끌기로 옆으로 넘기기
+document.addEventListener('wheel',e=>{const el=e.target.closest('.tabs,.items');if(!el||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  const max=el.scrollWidth-el.clientWidth;if(max<=0)return;el.scrollLeft+=e.deltaY;e.preventDefault();},{passive:false});
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest('.tabs,.items');if(el)drag={el,x:e.clientX,sl:el.scrollLeft,moved:false};});
+document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6)drag.moved=true;if(drag.moved){drag.el.style.scrollSnapType='none';drag.el.scrollLeft=drag.sl-dx;}});
+document.addEventListener('pointerup',()=>{if(drag&&drag.moved){dragged=true;setTimeout(()=>dragged=false,50);drag.el.style.scrollSnapType='';}drag=null;});
+document.addEventListener('scroll',updHs,true);
+window.addEventListener('resize',updHs);
+document.addEventListener('input',e=>{if(e.target.id==='opText')document.getElementById('opCount').textContent=e.target.value.length;});
+document.addEventListener('change',e=>{if(e.target.id==='switchUser'){const v=e.target.value;closeModal();draft=null;voteSel=null;me=v||null;setMe(me);go(!v?'login':v==='teacher'?'teacher':'room');}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lgPin')H.login();});
+
+/* ---------- 다른 창의 변화 받기(실시간) + 카운트다운 ---------- */
+window.addEventListener('storage',e=>{
+  if(REMOTE||e.key!==KEY||!e.newValue)return;
+  const before=cur()?.stage, beforeId=db.settings.currentAgendaId, myBefore=me&&me!=='teacher'&&student(me)?[...student(me).unlocked]:null;
+  try{db=JSON.parse(e.newValue)}catch(err){return}
+  const a=cur();
+  if(me&&me!=='teacher'&&!student(me)){me=null;setMe(null);view='login';}
+  if(a&&me!=='teacher'){
+    if(beforeId!==a.id) toast('📌 새 안건이 올라왔어요!');
+    else if(before!==a.stage&&a.stage==='투표중') toast('🗳 투표가 시작됐어요!');
+    else if(before!==a.stage&&a.stage==='끝') toast('🎉 투표가 끝났어요!');
+  }
+  if(myBefore&&student(me)){const n=student(me).unlocked.filter(id=>!myBefore.includes(id));if(n.length)setTimeout(()=>toast(`${a&&a.stage==='끝'&&(a.winners||[]).includes(+me)?'🏆 내 의견이 뽑혔어요!':'⭐ 내 의견이 채택됐어요!'} ${itemNames(n)} 해금!`),300);}
+  if(view==='vote'&&a&&a.stage==='끝'){resultAg=a.id;view='result';}
+  render();
+});
+setInterval(()=>{
+  const a=cur();
+  if(REMOTE){ if(a&&a.stage==='투표중'&&now()>=a.voteEndAt) poll(); }
+  else if(a&&a.stage==='투표중'&&Date.now()>=a.voteEndAt){const fresh=Api.load();if(fresh)db=fresh;const b=cur();if(b&&b.stage==='투표중'){finishVote(b);Api.save();}if(view==='vote'){resultAg=a.id;view='result';}render();toast('⏰ 투표 시간이 끝났어요!');}
+  document.querySelectorAll('.countdown').forEach(el=>el.textContent=fmtLeft(+el.dataset.end));
+},1000);
+
+if(REMOTE){
+  setInterval(()=>{if(!document.hidden)poll();},4000);       // 4초마다 새 의견·투표 받아 오기
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
+  poll();
+}
+// 홈 화면에 추가(PWA): 인터넷 주소로 열었을 때만
+if(location.protocol.startsWith('http')){
+  [['manifest','manifest.webmanifest'],['apple-touch-icon','apple-touch-icon.png']].forEach(([rel,href])=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l);});
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+render();
+</script>
+</body>
+</html>
