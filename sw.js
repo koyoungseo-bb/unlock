@@ -1,6 +1,6 @@
 // 우리반 Unlock! - 앱 화면을 휴대폰에 보관해 두는 작은 도우미
 // 새 버전을 올리면 아래 숫자를 바꿔 주세요 (예: v1 → v2)
-const CACHE = 'unlock-v1';
+const CACHE = 'unlock-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
